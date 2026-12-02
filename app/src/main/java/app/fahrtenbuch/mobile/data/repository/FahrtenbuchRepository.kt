@@ -287,6 +287,61 @@ class FahrtenbuchRepository(
         settings.tripMergeGapSeconds?.let { store.tripMergeGapSeconds = it }
     }
 
+    /**
+     * Fragt beim Server, ob die Kostenerfassung aktiv ist. Ältere Server (404) kennen sie nicht;
+     * bei Netzfehlern bleibt der zuletzt bekannte Stand. Lokaler Modus: immer aus.
+     */
+    suspend fun refreshExpensesEnabled(): Boolean {
+        if (!store.isServerMode) return false
+        val enabled = try {
+            api.expensesConfig().enabled
+        } catch (e: retrofit2.HttpException) {
+            if (e.code() == 404) false else return store.expensesEnabled
+        } catch (e: java.io.IOException) {
+            return store.expensesEnabled
+        }
+        store.expensesEnabled = enabled
+        return enabled
+    }
+
+    suspend fun expenses(vehicleId: String? = null): List<Expense> = api.getExpenses(vehicleId)
+
+    suspend fun saveExpense(id: String?, draft: ExpenseDraft): Expense {
+        val body = JSONObject().apply {
+            put("vehicleId", draft.vehicleId)
+            put("category", draft.category.apiValue)
+            put("date", draft.date)
+            put("amount", draft.amount)
+            // null → JSONObject.NULL: beim Bearbeiten leert das das Feld auf dem Server
+            put("odometerKm", draft.odometerKm ?: JSONObject.NULL)
+            put("vendor", draft.vendor ?: JSONObject.NULL)
+            put("notes", draft.notes ?: JSONObject.NULL)
+            put("periodStart", draft.periodStart ?: JSONObject.NULL)
+            put("periodEnd", draft.periodEnd ?: JSONObject.NULL)
+            if (draft.category.isEnergy) {
+                put("quantity", draft.quantity ?: JSONObject.NULL)
+                put("quantityUnit", draft.quantityUnit ?: JSONObject.NULL)
+                put("fuelType", draft.fuelType ?: JSONObject.NULL)
+                put("fullTank", draft.fullTank)
+            } else {
+                // Kategorie ohne Tankfelder: alte Werte beim Bearbeiten mit leeren
+                put("quantity", JSONObject.NULL)
+                put("quantityUnit", JSONObject.NULL)
+                put("fuelType", JSONObject.NULL)
+                put("fullTank", false)
+            }
+            if (draft.category == ExpenseCategory.CHARGING) {
+                put("batteryStartPercent", draft.batteryStartPercent ?: JSONObject.NULL)
+                put("batteryEndPercent", draft.batteryEndPercent ?: JSONObject.NULL)
+            }
+        }.toString().toRequestBody("application/json".toMediaType())
+        return if (id == null) api.createExpense(body) else api.updateExpense(id, body)
+    }
+
+    suspend fun deleteExpense(id: String) {
+        api.deleteExpense(id)
+    }
+
     /** Gravatar als Profilbild ein- oder ausschalten (wird mit dem Konto synchronisiert). */
     suspend fun setGravatarEnabled(enabled: Boolean): UserPreferences {
         if (store.isServerMode) {

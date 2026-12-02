@@ -54,6 +54,12 @@ data class AppUiState(
     val serverUrl: String = "",
     val loggedIn: Boolean = false,
     val vehiclesLoadedFromServer: Boolean = false,
+    /** Server meldet die Kostenerfassung als aktiv (nur Servermodus); steuert den Tab „Kosten“. */
+    val expensesEnabled: Boolean = false,
+    val expenses: List<app.fahrtenbuch.mobile.data.model.Expense> = emptyList(),
+    val expensesLoading: Boolean = false,
+    /** Fehler beim Laden/Speichern der Kosten; getrennt von `error`, damit andere Bildschirme ruhig bleiben. */
+    val expensesError: String? = null,
     /** Gestrichelte Vertragsgrenze im Statistik-Diagramm anzeigen. */
     val showContractLimit: Boolean = true,
     val user: app.fahrtenbuch.mobile.data.model.User? = null,
@@ -74,6 +80,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             serverUrl = store.baseUrl,
             loggedIn = store.refreshToken != null,
             showContractLimit = store.showContractLimit,
+            expensesEnabled = store.isServerMode && store.expensesEnabled,
             preferences = app.fahrtenbuch.mobile.data.model.UserPreferences.fromApi(
                 store.distanceUnit, store.speedUnit, store.dateFormat, store.timeFormat, store.timeZone,
                 gravatarEnabled = store.gravatarEnabled,
@@ -560,8 +567,72 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Kostenerfassung beim Server abfragen; zeigt/versteckt den Tab „Kosten“. */
+    fun loadExpensesConfig() {
+        if (!store.isServerMode || !store.hasAuthenticatedSession) {
+            if (_state.value.expensesEnabled) _state.value = _state.value.copy(expensesEnabled = false)
+            return
+        }
+        viewModelScope.launch {
+            val enabled = repository.refreshExpensesEnabled()
+            _state.value = _state.value.copy(expensesEnabled = enabled)
+        }
+    }
+
+    fun loadExpenses() {
+        if (!store.isServerMode || !store.hasAuthenticatedSession) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(expensesLoading = true, expensesError = null)
+            runCatching { repository.expenses() }
+                .onSuccess { _state.value = _state.value.copy(expensesLoading = false, expenses = it) }
+                .onFailure {
+                    _state.value = _state.value.copy(
+                        expensesLoading = false,
+                        expensesError = ApiFactory.readableError(it)
+                    )
+                }
+        }
+    }
+
+    /** Legt einen Eintrag an (id == null) oder ändert ihn; danach wird die Liste neu geladen. */
+    fun saveExpense(id: String?, draft: app.fahrtenbuch.mobile.data.model.ExpenseDraft, onSaved: () -> Unit = {}) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(expensesLoading = true, expensesError = null)
+            runCatching { repository.saveExpense(id, draft) }
+                .onSuccess {
+                    onSaved()
+                    loadExpenses()
+                }
+                .onFailure {
+                    _state.value = _state.value.copy(
+                        expensesLoading = false,
+                        expensesError = ApiFactory.readableError(it)
+                    )
+                }
+        }
+    }
+
+    fun deleteExpense(id: String) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(expensesLoading = true, expensesError = null)
+            runCatching { repository.deleteExpense(id) }
+                .onSuccess { loadExpenses() }
+                .onFailure {
+                    _state.value = _state.value.copy(
+                        expensesLoading = false,
+                        expensesError = ApiFactory.readableError(it)
+                    )
+                }
+        }
+    }
+
+    fun clearExpensesError() {
+        _state.value = _state.value.copy(expensesError = null)
+    }
+
     fun refresh() {
         loadPreferences()
+        loadExpensesConfig()
         if (store.isLocalMode) {
             viewModelScope.launch {
                 val vehicles = repository.vehicles(forceNetwork = false)

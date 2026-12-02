@@ -3,6 +3,7 @@ package app.fahrtenbuch.mobile.ui
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.LocationOn
@@ -41,6 +42,7 @@ import androidx.navigation.compose.rememberNavController
 import app.fahrtenbuch.mobile.ui.screens.AuthFrame
 import app.fahrtenbuch.mobile.ui.screens.ConnectServerScreen
 import app.fahrtenbuch.mobile.ui.screens.DashboardScreen
+import app.fahrtenbuch.mobile.ui.screens.ExpensesScreen
 import app.fahrtenbuch.mobile.ui.screens.LoginScreen
 import app.fahrtenbuch.mobile.ui.screens.ManualServerSetupScreen
 import app.fahrtenbuch.mobile.ui.screens.PairConfirmationScreen
@@ -98,17 +100,23 @@ private fun AppContent(
     }
 
     val navController = rememberNavController()
-    val destinations = listOf(
-        BottomDestination(
-            "tracking",
-            stringResource(R.string.nav_home),
-            Icons.Default.LocationOn,
-            showRecordingDot = state.tracking
-        ),
-        BottomDestination("trips", stringResource(R.string.trips), Icons.AutoMirrored.Filled.ListAlt),
-        BottomDestination("statistics", stringResource(R.string.statistics), Icons.Default.BarChart),
-        BottomDestination("settings", stringResource(R.string.settings), Icons.Default.Tune)
-    )
+    val destinations = buildList {
+        add(
+            BottomDestination(
+                "tracking",
+                stringResource(R.string.nav_home),
+                Icons.Default.LocationOn,
+                showRecordingDot = state.tracking
+            )
+        )
+        add(BottomDestination("trips", stringResource(R.string.trips), Icons.AutoMirrored.Filled.ListAlt))
+        // Kosten nur im Servermodus und wenn der Administrator die Kostenerfassung eingeschaltet hat
+        if (state.expensesEnabled) {
+            add(BottomDestination("expenses", stringResource(R.string.nav_costs), Icons.Default.Receipt))
+        }
+        add(BottomDestination("statistics", stringResource(R.string.statistics), Icons.Default.BarChart))
+        add(BottomDestination("settings", stringResource(R.string.settings), Icons.Default.Tune))
+    }
     var tripsRequest by remember { mutableStateOf<TripsRequest?>(null) }
     val openTrips: (TripsRequest) -> Unit = { request ->
         tripsRequest = request
@@ -166,6 +174,7 @@ private fun AppContent(
                     onRequestHandled = { tripsRequest = null }
                 )
             }
+            composable("expenses") { ExpensesScreen(appViewModel) }
             composable("statistics") { StatisticsScreen(appViewModel) }
             composable("vehicles") { VehiclesScreen(appViewModel) }
             composable("settings") {

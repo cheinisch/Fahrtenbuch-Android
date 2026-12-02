@@ -158,6 +158,11 @@ class SessionStore(context: Context) {
         get() = prefs.getBoolean("gravatar_enabled", true)
         set(value) { prefs.edit().putBoolean("gravatar_enabled", value).apply() }
 
+    // Kostenerfassung: zuletzt vom Server gemeldeter Stand (GET /config/expenses), Standard aus
+    var expensesEnabled: Boolean
+        get() = prefs.getBoolean("expenses_enabled", false)
+        set(value) { prefs.edit().putBoolean("expenses_enabled", value).apply() }
+
     var gravatarAvailable: Boolean
         get() = prefs.getBoolean("gravatar_available", true)
         set(value) { prefs.edit().putBoolean("gravatar_available", value).apply() }

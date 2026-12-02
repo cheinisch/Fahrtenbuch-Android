@@ -530,6 +530,35 @@ interface FahrtenbuchApi {
         @Body body: okhttp3.RequestBody
     ): UserSettingsDto
 
+    // ---------------------------------------------------------------------
+    // Kosten (nur wenn GET /config/expenses enabled liefert, sonst 404)
+    // ---------------------------------------------------------------------
+
+    @GET("config/expenses")
+    suspend fun expensesConfig(): app.fahrtenbuch.mobile.data.model.ExpensesConfig
+
+    @GET("expenses")
+    suspend fun getExpenses(
+        @retrofit2.http.Query("vehicleId") vehicleId: Uuid? = null
+    ): List<app.fahrtenbuch.mobile.data.model.Expense>
+
+    /** Rohes JSON, weil null beim Bearbeiten „Wert leeren“ bedeutet (Moshi würde null weglassen). */
+    @POST("expenses")
+    suspend fun createExpense(
+        @Body body: okhttp3.RequestBody
+    ): app.fahrtenbuch.mobile.data.model.Expense
+
+    @PATCH("expenses/{id}")
+    suspend fun updateExpense(
+        @Path("id") id: Uuid,
+        @Body body: okhttp3.RequestBody
+    ): app.fahrtenbuch.mobile.data.model.Expense
+
+    @DELETE("expenses/{id}")
+    suspend fun deleteExpense(
+        @Path("id") id: Uuid
+    ): ResponseBody
+
     @GET("settings")
     suspend fun settings(): Map<String, Any?>
 
