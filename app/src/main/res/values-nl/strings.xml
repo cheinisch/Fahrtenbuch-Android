@@ -516,6 +516,14 @@
     <string name="error_vehicle_delete_recording">Het voertuig kan tijdens een lopende opname niet worden verwijderd.</string>
     <!-- Finanzierungsart, Vertragszeitraum und Kilometerlimit -->
     <string name="vehicles_acquisition">Verwervingstype</string>
+    <string name="vehicles_fuel_type">Brandstoftype (optioneel)</string>
+    <string name="vehicles_fuel_secondary">Brandstof van de verbrandingsmotor</string>
+    <string name="vehicles_fuel_petrol">Benzine</string>
+    <string name="vehicles_fuel_diesel">Diesel</string>
+    <string name="vehicles_fuel_electric">Elektrisch</string>
+    <string name="vehicles_fuel_plugin_hybrid">Plug-in hybride</string>
+    <string name="vehicles_fuel_gas">Gas</string>
+    <string name="vehicles_fuel_value">Brandstof: %1$s</string>
     <string name="vehicles_acquisition_owned">Eigendom</string>
     <string name="vehicles_acquisition_leasing">Leasing</string>
     <string name="vehicles_acquisition_financing">Financiering</string>

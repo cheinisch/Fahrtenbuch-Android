@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.fahrtenbuch.mobile.R
 import app.fahrtenbuch.mobile.data.model.AcquisitionType
+import app.fahrtenbuch.mobile.data.model.FuelType
 import app.fahrtenbuch.mobile.data.model.Vehicle
 import app.fahrtenbuch.mobile.ui.common.LocalUserPreferences
 import app.fahrtenbuch.mobile.ui.common.distanceUnitLabel
@@ -47,6 +48,14 @@ internal fun acquisitionLabel(type: AcquisitionType): Int = when (type) {
     AcquisitionType.OWNED -> R.string.vehicles_acquisition_owned
     AcquisitionType.LEASING -> R.string.vehicles_acquisition_leasing
     AcquisitionType.FINANCING -> R.string.vehicles_acquisition_financing
+}
+
+internal fun fuelTypeLabel(type: FuelType): Int = when (type) {
+    FuelType.PETROL -> R.string.vehicles_fuel_petrol
+    FuelType.DIESEL -> R.string.vehicles_fuel_diesel
+    FuelType.ELECTRIC -> R.string.vehicles_fuel_electric
+    FuelType.PLUGIN_HYBRID -> R.string.vehicles_fuel_plugin_hybrid
+    FuelType.GAS -> R.string.vehicles_fuel_gas
 }
 
 internal fun parseContractDate(value: String?): LocalDate? =

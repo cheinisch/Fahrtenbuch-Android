@@ -174,10 +174,30 @@ enum class AcquisitionType(val apiValue: String) {
     }
 }
 
+/** Kraftstoff-/Antriebsart eines Fahrzeugs (Server: fuelType). Gas deckt LPG und CNG ab. */
+enum class FuelType(val apiValue: String) {
+    PETROL("petrol"),
+    DIESEL("diesel"),
+    ELECTRIC("electric"),
+    PLUGIN_HYBRID("plugin_hybrid"),
+    GAS("gas");
+
+    companion object {
+        fun from(value: String?): FuelType? = entries.firstOrNull { it.apiValue == value }
+
+        /** Mögliche Verbrenner-Kraftstoffe eines Plug-in-Hybrids. */
+        val combustion: List<FuelType> = listOf(PETROL, DIESEL, GAS)
+    }
+}
+
 /** Die im Bearbeiten-Dialog änderbaren Fahrzeugdaten. */
 data class VehicleDetails(
     val name: String,
     val licensePlate: String? = null,
+    /** null = nicht festgelegt */
+    val fuelType: FuelType? = null,
+    /** Nur bei Plug-in-Hybrid: Kraftstoff des Verbrenners (Benzin, Diesel oder Gas). */
+    val secondaryFuelType: FuelType? = null,
     val acquisitionType: AcquisitionType = AcquisitionType.OWNED,
     val leaseStartDate: String? = null,
     val leaseEndDate: String? = null,
@@ -198,6 +218,10 @@ data class Vehicle(
     val deregisteredAt: String? = null,
     /** Freigegebene Fahrzeuge anderer Nutzer dürfen nicht bearbeitet oder entfernt werden. */
     val isOwner: Boolean = true,
+    /** Antriebsart als API-Wert (petrol, diesel, electric, plugin_hybrid, gas); String, damit neue Serverwerte nicht crashen. */
+    val fuelType: String? = null,
+    /** Nur bei plugin_hybrid: Verbrenner-Kraftstoff (petrol, diesel, gas). */
+    val secondaryFuelType: String? = null,
     /** Eigentum, Leasing oder Finanzierung. Freigegebene Fahrzeuge liefern das nicht mit. */
     val acquisitionType: AcquisitionType = AcquisitionType.OWNED,
     /** Vertragsbeginn und -ende als Kalendertag (YYYY-MM-DD), nur bei Leasing/Finanzierung. */

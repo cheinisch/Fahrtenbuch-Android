@@ -516,6 +516,14 @@
     <string name="error_vehicle_delete_recording">Das Fahrzeug kann während einer laufenden Aufzeichnung nicht gelöscht werden.</string>
     <!-- Finanzierungsart, Vertragszeitraum und Kilometerlimit -->
     <string name="vehicles_acquisition">Finanzierungsart</string>
+    <string name="vehicles_fuel_type">Kraftstoffart (optional)</string>
+    <string name="vehicles_fuel_secondary">Kraftstoff des Verbrenners</string>
+    <string name="vehicles_fuel_petrol">Benzin</string>
+    <string name="vehicles_fuel_diesel">Diesel</string>
+    <string name="vehicles_fuel_electric">Elektro</string>
+    <string name="vehicles_fuel_plugin_hybrid">Plug-in-Hybrid</string>
+    <string name="vehicles_fuel_gas">Gas</string>
+    <string name="vehicles_fuel_value">Kraftstoff: %1$s</string>
     <string name="vehicles_acquisition_owned">Eigentum</string>
     <string name="vehicles_acquisition_leasing">Leasing</string>
     <string name="vehicles_acquisition_financing">Finanzierung</string>

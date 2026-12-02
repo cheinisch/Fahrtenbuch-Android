@@ -423,6 +423,9 @@ class FahrtenbuchRepository(
         val startDate = details.leaseStartDate?.takeIf { contract }
         val endDate = details.leaseEndDate?.takeIf { contract }
         val includedKm = details.leaseIncludedKm?.takeIf { contract && startDate != null && endDate != null }
+        // Zweite Kraftstoffart gibt es nur beim Plug-in-Hybrid
+        val secondaryFuel = details.secondaryFuelType?.apiValue
+            ?.takeIf { details.fuelType == FuelType.PLUGIN_HYBRID }
         val now = Instant.now().toString()
 
         if (store.isLocalMode) {
@@ -431,6 +434,8 @@ class FahrtenbuchRepository(
                 id = vehicleId,
                 name = cleanName,
                 licensePlate = cleanPlate,
+                fuelType = details.fuelType?.apiValue,
+                secondaryFuelType = secondaryFuel,
                 acquisitionType = details.acquisitionType.apiValue,
                 leaseStartDate = startDate,
                 leaseEndDate = endDate,
@@ -441,6 +446,8 @@ class FahrtenbuchRepository(
             return current.copy(
                 name = cleanName,
                 licensePlate = cleanPlate,
+                fuelType = details.fuelType?.apiValue,
+                secondaryFuelType = secondaryFuel,
                 acquisitionType = details.acquisitionType.apiValue,
                 leaseStartDate = startDate,
                 leaseEndDate = endDate,
@@ -452,6 +459,9 @@ class FahrtenbuchRepository(
         val body = api.getVehicleRaw(vehicleId)
         body["name"] = cleanName
         body["licensePlate"] = cleanPlate
+        // Ausdrücklich null senden, damit eine entfernte Kraftstoffart auch am Server verschwindet
+        body["fuelType"] = details.fuelType?.apiValue
+        body["secondaryFuelType"] = secondaryFuel
         body["acquisitionType"] = details.acquisitionType.apiValue
         body["leaseStartDate"] = startDate
         body["leaseEndDate"] = endDate
@@ -824,7 +834,9 @@ private fun Vehicle.toEntity() = VehicleEntity(
     leaseStartDate = leaseStartDate,
     leaseEndDate = leaseEndDate,
     leaseIncludedKm = leaseIncludedKm,
-    isOwner = isOwner
+    isOwner = isOwner,
+    fuelType = fuelType,
+    secondaryFuelType = secondaryFuelType
 )
 
 private fun VehicleEntity.toModel() = Vehicle(
@@ -841,7 +853,9 @@ private fun VehicleEntity.toModel() = Vehicle(
     leaseStartDate = leaseStartDate,
     leaseEndDate = leaseEndDate,
     leaseIncludedKm = leaseIncludedKm,
-    isOwner = isOwner
+    isOwner = isOwner,
+    fuelType = fuelType,
+    secondaryFuelType = secondaryFuelType
 )
 
 private fun Trip.toEntity() = TripEntity(

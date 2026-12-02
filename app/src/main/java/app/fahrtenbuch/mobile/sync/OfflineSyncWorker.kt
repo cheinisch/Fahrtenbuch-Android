@@ -338,7 +338,9 @@ private fun Vehicle.toEntity() = VehicleEntity(
     createdAt = createdAt,
     updatedAt = updatedAt,
     isDefault = isDefault,
-    isOwner = isOwner
+    isOwner = isOwner,
+    fuelType = fuelType,
+    secondaryFuelType = secondaryFuelType
 )
 
 private fun Trip.toEntity() = TripEntity(

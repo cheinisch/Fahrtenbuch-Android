@@ -516,6 +516,14 @@
     <string name="error_vehicle_delete_recording">Ajoneuvoa ei voi poistaa tallennuksen ollessa käynnissä.</string>
     <!-- Finanzierungsart, Vertragszeitraum und Kilometerlimit -->
     <string name="vehicles_acquisition">Hankintatapa</string>
+    <string name="vehicles_fuel_type">Polttoaine (valinnainen)</string>
+    <string name="vehicles_fuel_secondary">Polttomoottorin polttoaine</string>
+    <string name="vehicles_fuel_petrol">Bensiini</string>
+    <string name="vehicles_fuel_diesel">Diesel</string>
+    <string name="vehicles_fuel_electric">Sähkö</string>
+    <string name="vehicles_fuel_plugin_hybrid">Ladattava hybridi</string>
+    <string name="vehicles_fuel_gas">Kaasu</string>
+    <string name="vehicles_fuel_value">Polttoaine: %1$s</string>
     <string name="vehicles_acquisition_owned">Omistus</string>
     <string name="vehicles_acquisition_leasing">Leasing</string>
     <string name="vehicles_acquisition_financing">Rahoitus</string>

@@ -516,6 +516,14 @@
     <string name="error_vehicle_delete_recording">Køretøjet kan ikke slettes, mens en optagelse er i gang.</string>
     <!-- Finanzierungsart, Vertragszeitraum und Kilometerlimit -->
     <string name="vehicles_acquisition">Anskaffelsesform</string>
+    <string name="vehicles_fuel_type">Brændstoftype (valgfrit)</string>
+    <string name="vehicles_fuel_secondary">Forbrændingsmotorens brændstof</string>
+    <string name="vehicles_fuel_petrol">Benzin</string>
+    <string name="vehicles_fuel_diesel">Diesel</string>
+    <string name="vehicles_fuel_electric">El</string>
+    <string name="vehicles_fuel_plugin_hybrid">Plug-in-hybrid</string>
+    <string name="vehicles_fuel_gas">Gas</string>
+    <string name="vehicles_fuel_value">Brændstof: %1$s</string>
     <string name="vehicles_acquisition_owned">Ejet</string>
     <string name="vehicles_acquisition_leasing">Leasing</string>
     <string name="vehicles_acquisition_financing">Finansiering</string>

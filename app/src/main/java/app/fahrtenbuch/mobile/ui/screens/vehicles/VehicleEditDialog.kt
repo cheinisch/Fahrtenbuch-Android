@@ -2,6 +2,8 @@ package app.fahrtenbuch.mobile.ui.screens.vehicles
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -29,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import app.fahrtenbuch.mobile.R
 import app.fahrtenbuch.mobile.data.model.AcquisitionType
+import app.fahrtenbuch.mobile.data.model.FuelType
 import app.fahrtenbuch.mobile.data.model.Vehicle
 import app.fahrtenbuch.mobile.data.model.VehicleDetails
 import app.fahrtenbuch.mobile.ui.common.LocalUserPreferences
@@ -39,7 +42,8 @@ import app.fahrtenbuch.mobile.ui.common.wholeDistanceToKm
 import app.fahrtenbuch.mobile.ui.screens.trips.PeriodFilterDialog
 import java.time.LocalDate
 
-/** Name, Kennzeichen, Finanzierungsart, Vertragslaufzeit und Kilometerlimit ändern. */
+/** Name, Kennzeichen, Kraftstoffart, Finanzierungsart, Vertragslaufzeit und Kilometerlimit ändern. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VehicleEditDialog(
     vehicle: Vehicle,
@@ -50,6 +54,8 @@ fun VehicleEditDialog(
     val prefs = LocalUserPreferences.current
     var name by remember(vehicle.id) { mutableStateOf(vehicle.name) }
     var licensePlate by remember(vehicle.id) { mutableStateOf(vehicle.licensePlate.orEmpty()) }
+    var fuelType by remember(vehicle.id) { mutableStateOf(FuelType.from(vehicle.fuelType)) }
+    var secondaryFuelType by remember(vehicle.id) { mutableStateOf(FuelType.from(vehicle.secondaryFuelType)) }
     var acquisition by remember(vehicle.id) { mutableStateOf(vehicle.acquisitionType) }
     var startDate by remember(vehicle.id) { mutableStateOf(parseDate(vehicle.leaseStartDate)) }
     var endDate by remember(vehicle.id) { mutableStateOf(parseDate(vehicle.leaseEndDate)) }
@@ -102,6 +108,48 @@ fun VehicleEditDialog(
                     enabled = !loading,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                Text(
+                    stringResource(R.string.vehicles_fuel_type),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    FuelType.entries.forEach { type ->
+                        FilterChip(
+                            selected = fuelType == type,
+                            // Erneutes Antippen nimmt die Auswahl zurück (= nicht festgelegt)
+                            onClick = { fuelType = if (fuelType == type) null else type },
+                            enabled = !loading,
+                            label = { Text(stringResource(fuelTypeLabel(type))) }
+                        )
+                    }
+                }
+
+                // Plug-in-Hybrid: zusätzlich den Kraftstoff des Verbrenners wählen (Strom ist durch den Typ gegeben)
+                if (fuelType == FuelType.PLUGIN_HYBRID) {
+                    Text(
+                        stringResource(R.string.vehicles_fuel_secondary),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        FuelType.combustion.forEach { type ->
+                            FilterChip(
+                                selected = secondaryFuelType == type,
+                                onClick = { secondaryFuelType = if (secondaryFuelType == type) null else type },
+                                enabled = !loading,
+                                label = { Text(stringResource(fuelTypeLabel(type))) }
+                            )
+                        }
+                    }
+                }
 
                 Text(
                     stringResource(R.string.vehicles_acquisition),
@@ -174,6 +222,8 @@ fun VehicleEditDialog(
                         VehicleDetails(
                             name = name.trim(),
                             licensePlate = licensePlate.trim().ifBlank { null },
+                            fuelType = fuelType,
+                            secondaryFuelType = secondaryFuelType.takeIf { fuelType == FuelType.PLUGIN_HYBRID },
                             acquisitionType = acquisition,
                             leaseStartDate = start?.takeIf { periodComplete }?.toString(),
                             leaseEndDate = end?.takeIf { periodComplete }?.toString(),

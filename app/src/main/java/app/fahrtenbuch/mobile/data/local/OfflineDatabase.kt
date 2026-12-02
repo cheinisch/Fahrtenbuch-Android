@@ -31,7 +31,11 @@ data class VehicleEntity(
     val leaseEndDate: String? = null,
     val leaseIncludedKm: Double? = null,
     /** Besitzer des Fahrzeugs? Freigegebene Fahrzeuge anderer Nutzer sind false (Bestand vor Version 13 gilt als eigen). */
-    @ColumnInfo(defaultValue = "1") val isOwner: Boolean = true
+    @ColumnInfo(defaultValue = "1") val isOwner: Boolean = true,
+    /** petrol, diesel, electric, plugin_hybrid oder gas; null = nicht festgelegt. */
+    val fuelType: String? = null,
+    /** Nur bei plugin_hybrid: petrol, diesel oder gas. */
+    val secondaryFuelType: String? = null
 )
 
 @Entity(tableName = "trips", indices = [Index("vehicleId"), Index("startedAt")])
@@ -146,7 +150,7 @@ interface OfflineDao {
     @Query("SELECT * FROM vehicles WHERE bluetoothMac=:mac COLLATE NOCASE AND archivedAt IS NULL AND deregisteredAt IS NULL LIMIT 1")
     suspend fun vehicleByBluetooth(mac: String): VehicleEntity?
     @Query(
-        "UPDATE vehicles SET name=:name, licensePlate=:licensePlate, acquisitionType=:acquisitionType, " +
+        "UPDATE vehicles SET name=:name, licensePlate=:licensePlate, fuelType=:fuelType, secondaryFuelType=:secondaryFuelType, acquisitionType=:acquisitionType, " +
             "leaseStartDate=:leaseStartDate, leaseEndDate=:leaseEndDate, leaseIncludedKm=:leaseIncludedKm, " +
             "updatedAt=:updatedAt WHERE id=:id"
     )
@@ -154,6 +158,8 @@ interface OfflineDao {
         id: String,
         name: String,
         licensePlate: String?,
+        fuelType: String?,
+        secondaryFuelType: String?,
         acquisitionType: String,
         leaseStartDate: String?,
         leaseEndDate: String?,
@@ -282,7 +288,7 @@ interface OfflineDao {
         TrackPointEntity::class,
         MatchedRouteEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 abstract class OfflineDatabase : RoomDatabase() {
@@ -297,9 +303,16 @@ abstract class OfflineDatabase : RoomDatabase() {
                 OfflineDatabase::class.java,
                 "fahrtenbuch-offline.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                 .build()
                 .also { instance = it }
+        }
+
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE vehicles ADD COLUMN fuelType TEXT")
+                db.execSQL("ALTER TABLE vehicles ADD COLUMN secondaryFuelType TEXT")
+            }
         }
 
         private val MIGRATION_12_13 = object : Migration(12, 13) {

@@ -523,6 +523,14 @@
     <string name="error_vehicle_delete_recording">Le véhicule ne peut pas être supprimé pendant un enregistrement en cours.</string>
     <!-- Finanzierungsart, Vertragszeitraum und Kilometerlimit -->
     <string name="vehicles_acquisition">Type d\'acquisition</string>
+    <string name="vehicles_fuel_type">Type de carburant (facultatif)</string>
+    <string name="vehicles_fuel_secondary">Carburant du moteur thermique</string>
+    <string name="vehicles_fuel_petrol">Essence</string>
+    <string name="vehicles_fuel_diesel">Diesel</string>
+    <string name="vehicles_fuel_electric">Électrique</string>
+    <string name="vehicles_fuel_plugin_hybrid">Hybride rechargeable</string>
+    <string name="vehicles_fuel_gas">Gaz</string>
+    <string name="vehicles_fuel_value">Carburant : %1$s</string>
     <string name="vehicles_acquisition_owned">Propriété</string>
     <string name="vehicles_acquisition_leasing">Leasing</string>
     <string name="vehicles_acquisition_financing">Financement</string>

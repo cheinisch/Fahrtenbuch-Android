@@ -14,6 +14,8 @@ import app.fahrtenbuch.mobile.ui.screens.vehicles.OdometerReminderDialog
 import app.fahrtenbuch.mobile.ui.screens.vehicles.VehicleEditDialog
 import app.fahrtenbuch.mobile.ui.screens.vehicles.VehicleRemoveDialog
 import app.fahrtenbuch.mobile.ui.screens.vehicles.vehicleContractSummary
+import app.fahrtenbuch.mobile.ui.screens.vehicles.fuelTypeLabel
+import app.fahrtenbuch.mobile.data.model.FuelType
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
@@ -239,6 +241,19 @@ fun VehiclesScreen(viewModel: AppViewModel) {
                                 }
                             }
                         }
+                    }
+                    FuelType.from(vehicle.fuelType)?.let { type ->
+                        Text(
+                            stringResource(
+                                R.string.vehicles_fuel_value,
+                                FuelType.from(vehicle.secondaryFuelType)
+                                    ?.takeIf { type == FuelType.PLUGIN_HYBRID }
+                                    ?.let { "${stringResource(fuelTypeLabel(type))} (${stringResource(fuelTypeLabel(it))})" }
+                                    ?: stringResource(fuelTypeLabel(type))
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     vehicleContractSummary(vehicle)?.let { summary ->
                         Text(

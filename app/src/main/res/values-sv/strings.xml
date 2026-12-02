@@ -516,6 +516,14 @@
     <string name="error_vehicle_delete_recording">Fordonet kan inte tas bort medan en inspelning pågår.</string>
     <!-- Finanzierungsart, Vertragszeitraum und Kilometerlimit -->
     <string name="vehicles_acquisition">Anskaffningsform</string>
+    <string name="vehicles_fuel_type">Bränsletyp (valfritt)</string>
+    <string name="vehicles_fuel_secondary">Förbränningsmotorns bränsle</string>
+    <string name="vehicles_fuel_petrol">Bensin</string>
+    <string name="vehicles_fuel_diesel">Diesel</string>
+    <string name="vehicles_fuel_electric">El</string>
+    <string name="vehicles_fuel_plugin_hybrid">Laddhybrid</string>
+    <string name="vehicles_fuel_gas">Gas</string>
+    <string name="vehicles_fuel_value">Bränsle: %1$s</string>
     <string name="vehicles_acquisition_owned">Ägt</string>
     <string name="vehicles_acquisition_leasing">Leasing</string>
     <string name="vehicles_acquisition_financing">Finansiering</string>

@@ -523,6 +523,14 @@
     <string name="error_vehicle_delete_recording">El vehículo no se puede eliminar mientras hay una grabación en curso.</string>
     <!-- Finanzierungsart, Vertragszeitraum und Kilometerlimit -->
     <string name="vehicles_acquisition">Tipo de adquisición</string>
+    <string name="vehicles_fuel_type">Tipo de combustible (opcional)</string>
+    <string name="vehicles_fuel_secondary">Combustible del motor de combustión</string>
+    <string name="vehicles_fuel_petrol">Gasolina</string>
+    <string name="vehicles_fuel_diesel">Diésel</string>
+    <string name="vehicles_fuel_electric">Eléctrico</string>
+    <string name="vehicles_fuel_plugin_hybrid">Híbrido enchufable</string>
+    <string name="vehicles_fuel_gas">Gas</string>
+    <string name="vehicles_fuel_value">Combustible: %1$s</string>
     <string name="vehicles_acquisition_owned">Propiedad</string>
     <string name="vehicles_acquisition_leasing">Leasing</string>
     <string name="vehicles_acquisition_financing">Financiación</string>
