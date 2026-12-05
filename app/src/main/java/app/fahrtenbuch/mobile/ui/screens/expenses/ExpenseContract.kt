@@ -78,3 +78,29 @@ internal fun batteryRangeValid(start: Double?, end: Double?): Boolean =
     (start == null || start in 0.0..100.0) &&
         (end == null || end in 0.0..100.0) &&
         (start == null || end == null || end >= start)
+
+/** Welche Felder zu einer Kostenart gehören; alles andere wird im Dialog gar nicht erst gezeigt. */
+internal data class ExpenseFields(
+    /** Beschriftung für Tankstelle/Werkstatt/Versicherer …, null = kein Anbieterfeld */
+    @StringRes val vendorLabel: Int?,
+    val odometer: Boolean,
+    /** Leistungszeitraum von/bis (Versicherung, Steuer, Leasing, Finanzierung) */
+    val period: Boolean
+)
+
+internal fun expenseFields(category: ExpenseCategory): ExpenseFields = when (category) {
+    ExpenseCategory.FUEL -> ExpenseFields(R.string.expenses_vendor_station, odometer = true, period = false)
+    ExpenseCategory.CHARGING -> ExpenseFields(R.string.expenses_vendor_charger, odometer = true, period = false)
+    ExpenseCategory.INSURANCE -> ExpenseFields(R.string.expenses_vendor_insurer, odometer = false, period = true)
+    ExpenseCategory.TAX -> ExpenseFields(null, odometer = false, period = true)
+    ExpenseCategory.MAINTENANCE,
+    ExpenseCategory.REPAIR,
+    ExpenseCategory.TIRES,
+    ExpenseCategory.INSPECTION -> ExpenseFields(R.string.expenses_vendor_workshop, odometer = true, period = false)
+    ExpenseCategory.LEASING,
+    ExpenseCategory.FINANCING -> ExpenseFields(R.string.expenses_vendor_provider, odometer = false, period = true)
+    ExpenseCategory.PARKING,
+    ExpenseCategory.CLEANING,
+    ExpenseCategory.OTHER -> ExpenseFields(R.string.expenses_vendor_provider, odometer = false, period = false)
+    ExpenseCategory.TOLL -> ExpenseFields(null, odometer = false, period = false)
+}

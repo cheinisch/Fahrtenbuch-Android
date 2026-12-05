@@ -35,13 +35,16 @@ import app.fahrtenbuch.mobile.ui.common.ProvideWindowLayout
 import app.fahrtenbuch.mobile.ui.navigation.BottomDestination
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
+import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.fahrtenbuch.mobile.ui.screens.AuthFrame
 import app.fahrtenbuch.mobile.ui.screens.ConnectServerScreen
 import app.fahrtenbuch.mobile.ui.screens.DashboardScreen
+import app.fahrtenbuch.mobile.ui.screens.ExpenseEditRoute
 import app.fahrtenbuch.mobile.ui.screens.ExpensesScreen
 import app.fahrtenbuch.mobile.ui.screens.LoginScreen
 import app.fahrtenbuch.mobile.ui.screens.ManualServerSetupScreen
@@ -131,7 +134,9 @@ private fun AppContent(
     val isSelected: (BottomDestination) -> Boolean = { destination ->
         currentDestination?.hierarchy?.any { it.route == destination.route } == true ||
             // Fahrzeuge erreicht man über die Einstellungen
-            (destination.route == "settings" && currentDestination?.route == "vehicles")
+            (destination.route == "settings" && currentDestination?.route == "vehicles") ||
+            // Die Seite zum Erfassen/Bearbeiten gehört zum Tab „Kosten“
+            (destination.route == "expenses" && currentDestination?.route?.startsWith("expense-edit") == true)
     }
     val onSelect: (BottomDestination) -> Unit = { destination ->
         navController.navigate(destination.route) {
@@ -174,7 +179,24 @@ private fun AppContent(
                     onRequestHandled = { tripsRequest = null }
                 )
             }
-            composable("expenses") { ExpensesScreen(appViewModel) }
+            composable("expenses") {
+                ExpensesScreen(
+                    viewModel = appViewModel,
+                    onAdd = { navController.navigate("expense-edit") },
+                    onEdit = { expense -> navController.navigate("expense-edit?id=${expense.id}") }
+                )
+            }
+            // Neue/geänderte Kosten: eigene Seite statt Dialog (id fehlt = neuer Eintrag)
+            composable(
+                route = "expense-edit?id={id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null })
+            ) { entry ->
+                ExpenseEditRoute(
+                    viewModel = appViewModel,
+                    expenseId = entry.arguments?.getString("id"),
+                    onClose = { navController.popBackStack() }
+                )
+            }
             composable("statistics") { StatisticsScreen(appViewModel) }
             composable("vehicles") { VehiclesScreen(appViewModel) }
             composable("settings") {

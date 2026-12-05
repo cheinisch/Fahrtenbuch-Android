@@ -5,11 +5,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -52,19 +60,19 @@ private fun Double.plain(): String =
     if (this % 1.0 == 0.0) toLong().toString() else toString()
 
 /**
- * Kosten erfassen oder bearbeiten. Bei Tanken/Laden kommen Menge, Sorte und – nur beim Laden –
+ * Seite zum Erfassen oder Bearbeiten von Kosten (statt Dialog). Bei Tanken/Laden kommen Menge, Sorte und – nur beim Laden –
  * der Akkustand vor und nach dem Laden dazu. Welche Kategorien und Sorten wählbar sind, hängt
  * von der Kraftstoffart des Fahrzeugs ab (Plug-in-Hybrid: Strom plus Verbrenner-Kraftstoff).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ExpenseEditDialog(
+fun ExpenseEditScreen(
     expense: Expense?,
     vehicles: List<Vehicle>,
     initialVehicleId: String?,
     loading: Boolean,
     error: String?,
-    onDismiss: () -> Unit,
+    onBack: () -> Unit,
     onSave: (ExpenseDraft) -> Unit
 ) {
     val prefs = LocalUserPreferences.current
@@ -92,7 +100,10 @@ fun ExpenseEditDialog(
     var batteryEnd by remember(key) { mutableStateOf(expense?.batteryEndPercent?.plain().orEmpty()) }
     var vendor by remember(key) { mutableStateOf(expense?.vendor.orEmpty()) }
     var notes by remember(key) { mutableStateOf(expense?.notes.orEmpty()) }
-    var pickDate by remember { mutableStateOf(false) }
+    var periodStart by remember(key) { mutableStateOf(runCatching { LocalDate.parse(expense?.periodStart) }.getOrNull()) }
+    var periodEnd by remember(key) { mutableStateOf(runCatching { LocalDate.parse(expense?.periodEnd) }.getOrNull()) }
+    // Welches Datum gerade gewählt wird: 0 = Datum der Zahlung, 1 = Zeitraum von, 2 = Zeitraum bis
+    var pickTarget by remember { mutableStateOf<Int?>(null) }
 
     // Fahrzeugwechsel: Kategorie und Sorte auf das neue Fahrzeug abstimmen
     val grades = selectableFuelGrades(vehicle)
@@ -101,22 +112,70 @@ fun ExpenseEditDialog(
         grade?.takeIf { it in grades } ?: grades.singleOrNull()
     } else null
     val unit = expenseQuantityUnit(effectiveCategory, effectiveGrade)
+    val fields = expenseFields(effectiveCategory)
+    val periodOk = !fields.period || periodStart == null || periodEnd == null || !periodEnd!!.isBefore(periodStart)
 
     val amountValue = amount.toNumber()
     val startValue = batteryStart.toNumber()
     val endValue = batteryEnd.toNumber()
     val batteryOk = batteryRangeValid(startValue, endValue)
     val canSave = !loading && vehicle != null && amountValue != null && amountValue >= 0 &&
-        (effectiveCategory != ExpenseCategory.CHARGING || batteryOk)
+        (effectiveCategory != ExpenseCategory.CHARGING || batteryOk) && periodOk
 
-    AlertDialog(
-        onDismissRequest = { if (!loading) onDismiss() },
-        title = { Text(stringResource(if (expense == null) R.string.expenses_add_title else R.string.expenses_edit_title)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+    val save: () -> Unit = {
+                    val isCharging = effectiveCategory == ExpenseCategory.CHARGING
+                    onSave(
+                        ExpenseDraft(
+                            vehicleId = vehicle!!.id,
+                            category = effectiveCategory,
+                            date = date.toString(),
+                            amount = amountValue!!,
+                            odometerKm = odometer.toNumber()?.takeIf { fields.odometer }?.let { wholeDistanceToKm(it, prefs) },
+                            quantity = quantity.toNumber()?.takeIf { effectiveCategory.isEnergy && it > 0 },
+                            quantityUnit = unit.takeIf { effectiveCategory.isEnergy },
+                            fuelType = when {
+                                isCharging -> "electric"
+                                effectiveCategory == ExpenseCategory.FUEL -> effectiveGrade
+                                else -> null
+                            },
+                            fullTank = effectiveCategory.isEnergy && fullTank,
+                            batteryStartPercent = startValue.takeIf { isCharging },
+                            batteryEndPercent = endValue.takeIf { isCharging },
+                            periodStart = periodStart?.toString().takeIf { fields.period },
+                            periodEnd = periodEnd?.toString().takeIf { fields.period },
+                            vendor = vendor.trim().ifBlank { null }.takeIf { fields.vendorLabel != null },
+                            notes = notes.trim().ifBlank { null }
+                        )
+                    )
+    }
+
+    // Komplette Seite statt Dialog: Kopfzeile mit Zurück und Speichern, darunter das scrollbare Formular
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack, enabled = !loading) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+            }
+            Text(
+                stringResource(if (expense == null) R.string.expenses_add_title else R.string.expenses_edit_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            Button(onClick = save, enabled = canSave) { Text(stringResource(R.string.save)) }
+        }
+        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .widthIn(max = 720.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
                 if (vehicles.size > 1) {
                     Text(stringResource(R.string.expenses_vehicle), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -131,22 +190,15 @@ fun ExpenseEditDialog(
                     }
                 }
 
-                Text(stringResource(R.string.expenses_category), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    categories.forEach { c ->
-                        FilterChip(
-                            selected = c == effectiveCategory,
-                            onClick = { category = c },
-                            enabled = !loading,
-                            label = { Text(stringResource(expenseCategoryLabel(c))) }
-                        )
-                    }
-                }
+                ExpenseDropdown(
+                    label = stringResource(R.string.expenses_category),
+                    selected = stringResource(expenseCategoryLabel(effectiveCategory)),
+                    options = categories.map { it to stringResource(expenseCategoryLabel(it)) },
+                    enabled = !loading,
+                    onSelect = { category = it }
+                )
 
-                OutlinedButton(onClick = { pickDate = true }, enabled = !loading, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { pickTarget = 0 }, enabled = !loading, modifier = Modifier.fillMaxWidth()) {
                     Text("${stringResource(R.string.expenses_date)}: ${formatCalendarDate(date, prefs)}")
                 }
 
@@ -162,17 +214,13 @@ fun ExpenseEditDialog(
 
                 if (effectiveCategory.isEnergy) {
                     if (effectiveCategory == ExpenseCategory.FUEL && grades.size > 1) {
-                        Text(stringResource(R.string.expenses_fuel_grade), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            grades.forEach { g ->
-                                FilterChip(
-                                    selected = g == effectiveGrade,
-                                    onClick = { grade = if (grade == g) null else g },
-                                    enabled = !loading,
-                                    label = { Text(stringResource(expenseFuelGradeLabel(g))) }
-                                )
-                            }
-                        }
+                        ExpenseDropdown(
+                            label = stringResource(R.string.expenses_fuel_grade),
+                            selected = effectiveGrade?.let { stringResource(expenseFuelGradeLabel(it)) }.orEmpty(),
+                            options = grades.map { it to stringResource(expenseFuelGradeLabel(it)) },
+                            enabled = !loading,
+                            onSelect = { grade = it }
+                        )
                     }
                     OutlinedTextField(
                         value = quantity,
@@ -220,23 +268,52 @@ fun ExpenseEditDialog(
                     )
                 }
 
-                OutlinedTextField(
-                    value = odometer,
-                    onValueChange = { odometer = it },
-                    label = { Text(stringResource(R.string.expenses_odometer, distanceUnitLabel(prefs))) },
-                    singleLine = true,
-                    enabled = !loading,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = vendor,
-                    onValueChange = { vendor = it },
-                    label = { Text(stringResource(R.string.expenses_vendor)) },
-                    singleLine = true,
-                    enabled = !loading,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (fields.period) {
+                    PeriodRow(
+                        label = stringResource(R.string.expenses_period_start),
+                        value = periodStart?.let { formatCalendarDate(it, prefs) },
+                        enabled = !loading,
+                        onPick = { pickTarget = 1 },
+                        onClear = { periodStart = null },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    PeriodRow(
+                        label = stringResource(R.string.expenses_period_end),
+                        value = periodEnd?.let { formatCalendarDate(it, prefs) },
+                        enabled = !loading,
+                        onPick = { pickTarget = 2 },
+                        onClear = { periodEnd = null },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (!periodOk) {
+                        Text(
+                            stringResource(R.string.expenses_period_invalid),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+                if (fields.odometer) {
+                    OutlinedTextField(
+                        value = odometer,
+                        onValueChange = { odometer = it },
+                        label = { Text(stringResource(R.string.expenses_odometer, distanceUnitLabel(prefs))) },
+                        singleLine = true,
+                        enabled = !loading,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                fields.vendorLabel?.let { vendorLabel ->
+                    OutlinedTextField(
+                        value = vendor,
+                        onValueChange = { vendor = it },
+                        label = { Text(stringResource(vendorLabel)) },
+                        singleLine = true,
+                        enabled = !loading,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
@@ -247,63 +324,60 @@ fun ExpenseEditDialog(
                 )
 
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = canSave,
-                onClick = {
-                    val isCharging = effectiveCategory == ExpenseCategory.CHARGING
-                    onSave(
-                        ExpenseDraft(
-                            vehicleId = vehicle!!.id,
-                            category = effectiveCategory,
-                            date = date.toString(),
-                            amount = amountValue!!,
-                            odometerKm = odometer.toNumber()?.let { wholeDistanceToKm(it, prefs) },
-                            quantity = quantity.toNumber()?.takeIf { effectiveCategory.isEnergy && it > 0 },
-                            quantityUnit = unit.takeIf { effectiveCategory.isEnergy },
-                            fuelType = when {
-                                isCharging -> "electric"
-                                effectiveCategory == ExpenseCategory.FUEL -> effectiveGrade
-                                else -> null
-                            },
-                            fullTank = effectiveCategory.isEnergy && fullTank,
-                            batteryStartPercent = startValue.takeIf { isCharging },
-                            batteryEndPercent = endValue.takeIf { isCharging },
-                            vendor = vendor.trim().ifBlank { null },
-                            notes = notes.trim().ifBlank { null }
-                        )
-                    )
-                }
-            ) { Text(stringResource(R.string.save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !loading) { Text(stringResource(R.string.cancel)) }
         }
-    )
+    }
 
-    if (pickDate) {
+    pickTarget?.let { target ->
+        val current = when (target) {
+            1 -> periodStart
+            2 -> periodEnd
+            else -> date
+        } ?: date
         // Der DatePicker arbeitet mit UTC-Mitternacht in Millisekunden.
         val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+            initialSelectedDateMillis = current.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         )
         DatePickerDialog(
-            onDismissRequest = { pickDate = false },
+            onDismissRequest = { pickTarget = null },
             confirmButton = {
                 TextButton(
                     enabled = pickerState.selectedDateMillis != null,
                     onClick = {
                         pickerState.selectedDateMillis?.let {
-                            date = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                            val picked = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                            when (target) {
+                                1 -> periodStart = picked
+                                2 -> periodEnd = picked
+                                else -> date = picked
+                            }
                         }
-                        pickDate = false
+                        pickTarget = null
                     }
                 ) { Text(stringResource(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text(stringResource(R.string.cancel)) } }
+            dismissButton = { TextButton(onClick = { pickTarget = null }) { Text(stringResource(R.string.cancel)) } }
         ) {
             DatePicker(state = pickerState)
+        }
+    }
+}
+
+/** Optionales Datum (Leistungszeitraum): Tippen wählt, „Leeren“ entfernt den Wert. */
+@Composable
+private fun PeriodRow(
+    label: String,
+    value: String?,
+    enabled: Boolean,
+    onPick: () -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onPick, enabled = enabled, modifier = Modifier.weight(1f)) {
+            Text("$label: ${value ?: stringResource(R.string.expenses_not_set)}")
+        }
+        if (value != null) {
+            TextButton(onClick = onClear, enabled = enabled) { Text(stringResource(R.string.expenses_clear)) }
         }
     }
 }

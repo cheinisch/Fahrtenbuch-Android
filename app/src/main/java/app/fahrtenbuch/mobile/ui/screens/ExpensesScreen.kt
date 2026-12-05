@@ -3,6 +3,13 @@ package app.fahrtenbuch.mobile.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import app.fahrtenbuch.mobile.ui.screens.expenses.ExpenseDropdown
+import app.fahrtenbuch.mobile.data.model.ExpenseCategory
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,13 +47,18 @@ import app.fahrtenbuch.mobile.ui.common.LocalUserPreferences
 import app.fahrtenbuch.mobile.ui.common.LocalWindowLayout
 import app.fahrtenbuch.mobile.ui.common.formatCalendarDate
 import app.fahrtenbuch.mobile.ui.screens.expenses.ExpenseDeleteDialog
-import app.fahrtenbuch.mobile.ui.screens.expenses.ExpenseEditDialog
+import app.fahrtenbuch.mobile.ui.screens.expenses.ExpenseEditScreen
 import app.fahrtenbuch.mobile.ui.screens.expenses.expenseCategoryLabel
 import app.fahrtenbuch.mobile.ui.screens.expenses.unitLabel
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Currency
 import java.util.Locale
+
+private const val PAGE_SIZE = 25
+
+private fun monthName(month: Int): String =
+    java.time.Month.of(month).getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, Locale.getDefault())
 
 private fun money(value: Double, currency: String): String {
     val format = NumberFormat.getCurrencyInstance(Locale.getDefault())
@@ -59,37 +71,40 @@ private fun number(value: Double): String =
 
 /** Kostenübersicht: neueste Einträge zuerst, Tippen bearbeitet, Plus legt einen neuen an. */
 @Composable
-fun ExpensesScreen(viewModel: AppViewModel) {
+fun ExpensesScreen(
+    viewModel: AppViewModel,
+    onAdd: () -> Unit,
+    onEdit: (Expense) -> Unit
+) {
     val state by viewModel.state.collectAsState()
     val prefs = LocalUserPreferences.current
     val windowLayout = LocalWindowLayout.current
-    var editing by remember { mutableStateOf<Expense?>(null) }
-    var creating by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Expense?>(null) }
     val vehicles = state.vehicles.filterNot { it.isDeregistered }
 
+    // Filter und Seite; alles gilt für die geladene Liste, mehr als PAGE_SIZE Einträge werden geblättert
+    var year by rememberSaveable { mutableStateOf<Int?>(null) }
+    var month by rememberSaveable { mutableStateOf<Int?>(null) }
+    var category by rememberSaveable { mutableStateOf<String?>(null) }
+    var search by rememberSaveable { mutableStateOf("") }
+    var page by rememberSaveable { mutableStateOf(1) }
+
     LaunchedEffect(Unit) { viewModel.loadExpenses() }
 
-    if (creating || editing != null) {
-        ExpenseEditDialog(
-            expense = editing,
-            vehicles = vehicles,
-            initialVehicleId = state.selectedVehicleId,
-            loading = state.expensesLoading,
-            error = state.expensesError,
-            onDismiss = {
-                creating = false
-                editing = null
-                viewModel.clearExpensesError()
-            },
-            onSave = { draft ->
-                viewModel.saveExpense(editing?.id, draft) {
-                    creating = false
-                    editing = null
-                }
-            }
-        )
+    val years = state.expenses.mapNotNull { it.date.take(4).toIntOrNull() }.distinct().sortedDescending()
+    val query = search.trim().lowercase()
+    val filtered = state.expenses.filter { expense ->
+        (year == null || expense.date.take(4).toIntOrNull() == year) &&
+            (month == null || expense.date.drop(5).take(2).toIntOrNull() == month) &&
+            (category == null || expense.category == category) &&
+            (query.isEmpty() || "${expense.vendor.orEmpty()} ${expense.notes.orEmpty()}".lowercase().contains(query))
     }
+    val pageCount = maxOf(1, (filtered.size + PAGE_SIZE - 1) / PAGE_SIZE)
+    val currentPage = page.coerceIn(1, pageCount)
+    val pageStart = (currentPage - 1) * PAGE_SIZE
+    val pageRows = filtered.drop(pageStart).take(PAGE_SIZE)
+    val filtersActive = year != null || month != null || category != null || query.isNotEmpty()
+
     deleting?.let { expense ->
         ExpenseDeleteDialog(
             onDismiss = { deleting = null },
@@ -111,7 +126,7 @@ fun ExpensesScreen(viewModel: AppViewModel) {
                     Text(stringResource(R.string.expenses_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Row {
-                    IconButton(onClick = { creating = true }, enabled = vehicles.isNotEmpty()) {
+                    IconButton(onClick = onAdd, enabled = vehicles.isNotEmpty()) {
                         Icon(Icons.Default.Add, contentDescription = stringResource(R.string.expenses_add))
                     }
                     IconButton(onClick = viewModel::loadExpenses, enabled = !state.expensesLoading) {
@@ -121,15 +136,66 @@ fun ExpensesScreen(viewModel: AppViewModel) {
             }
         }
 
-        // Fehler des Dialogs zeigt der Dialog selbst; hier nur Fehler beim Laden/Löschen
-        if (!creating && editing == null) {
-            state.expensesError?.let { message ->
-                item { Text(message, color = MaterialTheme.colorScheme.error) }
-            }
+        state.expensesError?.let { message ->
+            item { Text(message, color = MaterialTheme.colorScheme.error) }
         }
 
         if (state.expensesLoading && state.expenses.isEmpty()) {
             item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        }
+
+        if (state.expenses.isNotEmpty()) {
+            item {
+                Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.weight(1f)) {
+                            ExpenseDropdown(
+                                label = stringResource(R.string.expenses_filter_year),
+                                selected = year?.toString() ?: stringResource(R.string.expenses_filter_all_years),
+                                options = listOf<Pair<Int?, String>>(null to stringResource(R.string.expenses_filter_all_years)) +
+                                    years.map { it to it.toString() },
+                                enabled = true,
+                                onSelect = { year = it; page = 1 }
+                            )
+                        }
+                        Box(Modifier.weight(1f)) {
+                            ExpenseDropdown(
+                                label = stringResource(R.string.expenses_filter_month),
+                                selected = month?.let { monthName(it) } ?: stringResource(R.string.expenses_filter_all_months),
+                                options = listOf<Pair<Int?, String>>(null to stringResource(R.string.expenses_filter_all_months)) +
+                                    (1..12).map { it to monthName(it) },
+                                enabled = true,
+                                onSelect = { month = it; page = 1 }
+                            )
+                        }
+                    }
+                    ExpenseDropdown(
+                        label = stringResource(R.string.expenses_filter_category),
+                        selected = category?.let { stringResource(expenseCategoryLabel(ExpenseCategory.from(it))) }
+                            ?: stringResource(R.string.expenses_filter_all_categories),
+                        options = listOf<Pair<String?, String>>(null to stringResource(R.string.expenses_filter_all_categories)) +
+                            ExpenseCategory.entries.map { it.apiValue to stringResource(expenseCategoryLabel(it)) },
+                        enabled = true,
+                        onSelect = { category = it; page = 1 }
+                    )
+                    OutlinedTextField(
+                        value = search,
+                        onValueChange = { search = it; page = 1 },
+                        label = { Text(stringResource(R.string.expenses_filter_search)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (filtersActive) {
+                        TextButton(onClick = {
+                            year = null; month = null; category = null; search = ""; page = 1
+                        }) { Text(stringResource(R.string.expenses_filter_reset)) }
+                    }
+                }
+            }
+        }
+
+        if (!state.expensesLoading && state.expenses.isNotEmpty() && filtered.isEmpty()) {
+            item { Text(stringResource(R.string.expenses_filter_no_matches), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
 
         if (!state.expensesLoading && state.expenses.isEmpty() && state.expensesError == null) {
@@ -147,7 +213,7 @@ fun ExpensesScreen(viewModel: AppViewModel) {
             }
         }
 
-        items(state.expenses, key = { it.id }) { expense ->
+        items(pageRows, key = { it.id }) { expense ->
             val date = runCatching { LocalDate.parse(expense.date) }.getOrNull()
             val details = buildList {
                 if (expense.categoryType.isEnergy && expense.quantity != null) {
@@ -165,7 +231,7 @@ fun ExpensesScreen(viewModel: AppViewModel) {
                 expense.vendor?.takeIf { it.isNotBlank() }?.let(::add)
             }
             Card(
-                modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp).clickable { editing = expense },
+                modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp).clickable { onEdit(expense) },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
             ) {
                 Row(
@@ -194,5 +260,67 @@ fun ExpensesScreen(viewModel: AppViewModel) {
                 }
             }
         }
+
+        if (filtered.size > 0) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        stringResource(R.string.expenses_page_summary, pageStart + 1, pageStart + pageRows.size, filtered.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (pageCount > 1) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedButton(onClick = { page = currentPage - 1 }, enabled = currentPage > 1) {
+                                Text(stringResource(R.string.expenses_page_previous))
+                            }
+                            Text(stringResource(R.string.expenses_page_of, currentPage, pageCount), style = MaterialTheme.typography.bodyMedium)
+                            OutlinedButton(onClick = { page = currentPage + 1 }, enabled = currentPage < pageCount) {
+                                Text(stringResource(R.string.expenses_page_next))
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
+}
+
+/**
+ * Seite „Kosten erfassen/bearbeiten“. `expenseId` == null legt einen neuen Eintrag an; nach dem
+ * Speichern geht es zurück zur Liste.
+ */
+@Composable
+fun ExpenseEditRoute(
+    viewModel: AppViewModel,
+    expenseId: String?,
+    onClose: () -> Unit
+) {
+    val state by viewModel.state.collectAsState()
+    val expense = expenseId?.let { id -> state.expenses.firstOrNull { it.id == id } }
+    val vehicles = state.vehicles.filterNot { it.isDeregistered }
+
+    // Beim Öffnen frische Fehlermeldungen der Liste verwerfen
+    LaunchedEffect(Unit) { viewModel.clearExpensesError() }
+
+    // Eintrag existiert nicht mehr (z. B. nach Neuladen): zurück zur Liste
+    if (expenseId != null && expense == null && !state.expensesLoading) {
+        LaunchedEffect(expenseId) { onClose() }
+        return
+    }
+
+    androidx.activity.compose.BackHandler(enabled = !state.expensesLoading, onBack = onClose)
+    ExpenseEditScreen(
+        expense = expense,
+        vehicles = vehicles,
+        initialVehicleId = state.selectedVehicleId,
+        loading = state.expensesLoading,
+        error = state.expensesError,
+        onBack = onClose,
+        onSave = { draft -> viewModel.saveExpense(expense?.id, draft) { onClose() } }
+    )
 }
