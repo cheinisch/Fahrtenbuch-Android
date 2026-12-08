@@ -137,7 +137,7 @@
     <string name="trip_delete">Usuń</string>
     <string name="trip_delete_title">Usunąć przejazd?</string>
     <string name="trip_delete_text">Ten przejazd zostanie usunięty. Tej operacji nie można cofnąć.</string>
-    <string name="trip_delete_unavailable">Usuwanie nie jest jeszcze dostępne</string>
+    <string name="trip_delete_text_archived">Ten przejazd zostanie usunięty z listy i przeniesiony do archiwum na serwerze.</string>
     <string name="trips_sync">Synchronizuj przejazdy</string>
     <string name="filter_all_vehicles">Wszystkie pojazdy</string>
     <string name="filter_tag">Tag</string>

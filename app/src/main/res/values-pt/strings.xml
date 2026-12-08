@@ -137,7 +137,7 @@
     <string name="trip_delete">Eliminar</string>
     <string name="trip_delete_title">Eliminar a viagem?</string>
     <string name="trip_delete_text">Esta viagem será eliminada. Não é possível anular esta ação.</string>
-    <string name="trip_delete_unavailable">A eliminação ainda não está disponível</string>
+    <string name="trip_delete_text_archived">Esta viagem é removida da lista e movida para o arquivo do servidor.</string>
     <string name="trips_sync">Sincronizar viagens</string>
     <string name="filter_all_vehicles">Todos os veículos</string>
     <string name="filter_tag">Etiqueta</string>

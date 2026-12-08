@@ -137,7 +137,7 @@
     <string name="trip_delete">Verwijderen</string>
     <string name="trip_delete_title">Rit verwijderen?</string>
     <string name="trip_delete_text">Deze rit wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="trip_delete_unavailable">Verwijderen is nog niet beschikbaar</string>
+    <string name="trip_delete_text_archived">Deze rit wordt uit de lijst verwijderd en naar het archief op de server verplaatst.</string>
     <string name="trips_sync">Ritten synchroniseren</string>
     <string name="filter_all_vehicles">Alle voertuigen</string>
     <string name="filter_tag">Label</string>

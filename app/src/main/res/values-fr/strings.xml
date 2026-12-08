@@ -137,7 +137,7 @@
     <string name="trip_delete">Supprimer</string>
     <string name="trip_delete_title">Supprimer le trajet ?</string>
     <string name="trip_delete_text">Ce trajet sera supprimé. Cette action est irréversible.</string>
-    <string name="trip_delete_unavailable">La suppression n\'est pas encore disponible</string>
+    <string name="trip_delete_text_archived">Ce trajet est retiré de la liste et déplacé dans l\'archive du serveur.</string>
     <string name="trips_sync">Synchroniser les trajets</string>
     <string name="filter_all_vehicles">Tous les véhicules</string>
     <string name="filter_tag">Étiquette</string>

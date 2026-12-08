@@ -137,7 +137,7 @@
     <string name="trip_delete">Poista</string>
     <string name="trip_delete_title">Poistetaanko matka?</string>
     <string name="trip_delete_text">Tämä matka poistetaan. Toimintoa ei voi kumota.</string>
-    <string name="trip_delete_unavailable">Poistaminen ei ole vielä käytettävissä</string>
+    <string name="trip_delete_text_archived">Tämä matka poistetaan listalta ja siirretään palvelimen arkistoon.</string>
     <string name="trips_sync">Synkronoi ajot</string>
     <string name="filter_all_vehicles">Kaikki ajoneuvot</string>
     <string name="filter_tag">Tunniste</string>

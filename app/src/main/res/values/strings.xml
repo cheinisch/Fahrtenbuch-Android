@@ -137,7 +137,7 @@
     <string name="trip_delete">Delete</string>
     <string name="trip_delete_title">Delete trip?</string>
     <string name="trip_delete_text">This trip will be deleted. This cannot be undone.</string>
-    <string name="trip_delete_unavailable">Deleting trips is not available yet</string>
+    <string name="trip_delete_text_archived">This trip is removed from your list and moved to the archive on the server.</string>
     <string name="trips_sync">Sync trips</string>
     <string name="filter_all_vehicles">All vehicles</string>
     <string name="filter_tag">Tag</string>

@@ -134,7 +134,8 @@ fun TripsScreen(
             onLoadTags = viewModel::loadTags,
             onCreateTag = viewModel::createTag,
             onTags = { tags, onDone -> viewModel.setTripTags(trip, tags, onDone) },
-            embedded = embedded
+            embedded = embedded,
+            onDelete = { viewModel.deleteTrip(trip) { if (selectedTripId == trip.id) selectedTripId = null } }
         )
     }
     if (!twoPane && selectedTrip != null) {

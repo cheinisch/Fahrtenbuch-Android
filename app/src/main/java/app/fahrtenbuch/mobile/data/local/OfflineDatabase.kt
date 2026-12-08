@@ -227,6 +227,31 @@ interface OfflineDao {
     @Query("SELECT * FROM track_points WHERE localTripId=:tripId AND uploaded=0 ORDER BY id LIMIT :limit") suspend fun pendingPoints(tripId: String, limit: Int = 500): List<TrackPointEntity>
     @Query("UPDATE track_points SET uploaded=1 WHERE id IN (:ids)") suspend fun markPointsUploaded(ids: List<Long>)
 
+    @Query("DELETE FROM offline_trips WHERE localId=:id") suspend fun deleteOfflineTripRow(id: String)
+    @Query("DELETE FROM track_points WHERE localTripId=:id") suspend fun deletePointsOfTrip(id: String)
+    @Query("DELETE FROM trips WHERE id=:id") suspend fun deleteTripRecord(id: String)
+    @Query("DELETE FROM matched_routes WHERE tripId=:id") suspend fun deleteMatchedRoute(id: String)
+    /** Alter Gesamt-Cache: bliebe er stehen, käme die letzte gelöschte Fahrt daraus zurück. */
+    @Query("DELETE FROM cache WHERE `key`='trips'") suspend fun clearTripCache()
+    @Query("SELECT * FROM offline_trips WHERE localId=:id OR remoteId=:id") suspend fun offlineTripsFor(id: String): List<OfflineTripEntity>
+
+    /** Entfernt eine Fahrt samt GPS-Punkten; [id] ist die lokale oder die Server-ID. */
+    @Transaction
+    suspend fun deleteTripCompletely(id: String) {
+        offlineTripsFor(id).forEach { local ->
+            deletePointsOfTrip(local.localId)
+            deleteOfflineTripRow(local.localId)
+            local.remoteId?.let {
+                deleteTripRecord(it)
+                deleteMatchedRoute(it)
+            }
+        }
+        deletePointsOfTrip(id)
+        deleteTripRecord(id)
+        deleteMatchedRoute(id)
+        clearTripCache()
+    }
+
     // Für Backup/Wiederherstellung (ZIP)
     @Query("SELECT * FROM offline_trips ORDER BY startedAt") suspend fun allOfflineTrips(): List<OfflineTripEntity>
     @Query("SELECT * FROM track_points ORDER BY id") suspend fun allPoints(): List<TrackPointEntity>

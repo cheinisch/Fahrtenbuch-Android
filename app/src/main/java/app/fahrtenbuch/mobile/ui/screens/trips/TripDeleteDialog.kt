@@ -12,13 +12,14 @@ import app.fahrtenbuch.mobile.R
 /** Sicherheitsabfrage vor dem Löschen einer Fahrt. */
 @Composable
 fun TripDeleteDialog(
+    archived: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.trip_delete_title)) },
-        text = { Text(stringResource(R.string.trip_delete_text)) },
+        text = { Text(stringResource(if (archived) R.string.trip_delete_text_archived else R.string.trip_delete_text)) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,

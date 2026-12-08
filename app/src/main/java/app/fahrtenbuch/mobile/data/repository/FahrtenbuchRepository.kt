@@ -16,6 +16,7 @@ import app.fahrtenbuch.mobile.data.local.TagEntity
 import app.fahrtenbuch.mobile.data.local.TrackPointEntity
 import app.fahrtenbuch.mobile.location.ReverseGeocoder
 import kotlinx.coroutines.sync.Mutex
+import app.fahrtenbuch.mobile.sync.OfflineSyncWorker
 import kotlinx.coroutines.sync.withLock
 import app.fahrtenbuch.mobile.data.model.*
 import app.fahrtenbuch.mobile.sync.SyncScheduler
@@ -651,7 +652,27 @@ class FahrtenbuchRepository(
         store.completeMigration()
     }
 
-    suspend fun syncFromServer() {
+    /**
+     * Fahrt löschen. Lokal (und für nie hochgeladene Fahrten) endgültig, auf dem Server ins Archiv.
+     * Ohne erreichbaren Server bleibt eine bereits übertragene Fahrt unverändert.
+     */
+    suspend fun deleteTrip(trip: Trip) = OfflineSyncWorker.tripMutex.withLock {
+        val local = dao.offlineTripsFor(trip.id).firstOrNull()
+        check(local == null || local.endedAt != null) { "Recording trip cannot be deleted" }
+        if (store.isServerMode) {
+            // Ohne offline_trips-Eintrag ist die angezeigte ID die des Servers
+            val remoteId = if (local != null) local.remoteId else trip.id
+            if (remoteId != null) {
+                val response = api.archiveTrip(remoteId)
+                // 404 heißt "schon weg" oder "fremde Fahrt" (geteiltes Fahrzeug): nur im ersten Fall entfernen
+                val gone = response.code() == 404 && api.getTrips(limit = 500).none { it.id == remoteId }
+                if (!response.isSuccessful && !gone) throw retrofit2.HttpException(response)
+            }
+        }
+        dao.deleteTripCompletely(trip.id)
+    }
+
+    suspend fun syncFromServer() = OfflineSyncWorker.tripMutex.withLock {
         val remoteVehicles = api.getVehicles()
         val remoteTrips = api.getTrips(limit = 500)
         val remoteTags = api.tags()

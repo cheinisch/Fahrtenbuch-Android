@@ -137,7 +137,7 @@
     <string name="trip_delete">Slet</string>
     <string name="trip_delete_title">Slet turen?</string>
     <string name="trip_delete_text">Denne tur bliver slettet. Dette kan ikke fortrydes.</string>
-    <string name="trip_delete_unavailable">Sletning er ikke tilgængelig endnu</string>
+    <string name="trip_delete_text_archived">Denne tur fjernes fra listen og flyttes til arkivet på serveren.</string>
     <string name="trips_sync">Synkroniser ture</string>
     <string name="filter_all_vehicles">Alle køretøjer</string>
     <string name="filter_tag">Tag</string>

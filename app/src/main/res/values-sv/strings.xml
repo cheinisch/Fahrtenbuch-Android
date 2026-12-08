@@ -137,7 +137,7 @@
     <string name="trip_delete">Ta bort</string>
     <string name="trip_delete_title">Ta bort resan?</string>
     <string name="trip_delete_text">Den här resan tas bort. Detta kan inte ångras.</string>
-    <string name="trip_delete_unavailable">Det går inte att ta bort resor ännu</string>
+    <string name="trip_delete_text_archived">Den här resan tas bort från listan och flyttas till arkivet på servern.</string>
     <string name="trips_sync">Synkronisera resor</string>
     <string name="filter_all_vehicles">Alla fordon</string>
     <string name="filter_tag">Tagg</string>

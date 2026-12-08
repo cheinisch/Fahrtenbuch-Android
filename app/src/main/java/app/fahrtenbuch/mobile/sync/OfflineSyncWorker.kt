@@ -7,6 +7,8 @@ import androidx.work.WorkerParameters
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import app.fahrtenbuch.mobile.data.api.ApiFactory
 import app.fahrtenbuch.mobile.data.api.FahrtenbuchApi
 import app.fahrtenbuch.mobile.data.local.OfflineTripEntity
@@ -24,8 +26,13 @@ import app.fahrtenbuch.mobile.data.repository.withMapMatching
 class OfflineSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     companion object {
         const val TAG = "FahrtenbuchSync"
+
+        /** Sync und Löschen nie gleichzeitig, sonst taucht eine gelöschte Fahrt wieder auf. */
+        val tripMutex = Mutex()
     }
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = tripMutex.withLock { sync() }
+
+    private suspend fun sync(): Result {
         // Abgelaufene Pausen zuerst beenden, damit sie auch ohne Netz und ohne Alarm vorankommen
         TripPauseManager.finishIfExpired(applicationContext)
         val store = SessionStore(applicationContext)

@@ -1,7 +1,6 @@
 package app.fahrtenbuch.mobile.ui.screens
 
 import android.graphics.drawable.GradientDrawable
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -44,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -110,6 +108,7 @@ internal fun TripDetailsScreen(
     onLoadTags: () -> Unit,
     onCreateTag: (name: String, onCreated: (Tag) -> Unit) -> Unit,
     onTags: (tags: List<Tag>, onDone: () -> Unit) -> Unit,
+    onDelete: () -> Unit,
     /** Als rechte Spalte neben der Liste (Tablet): kein Zurück-Button, Zurück schließt nichts. */
     embedded: Boolean = false,
     /** Straßenroute aus dem Map-Matching des Servers; leer = nur GPS-Punkte. */
@@ -145,14 +144,13 @@ internal fun TripDetailsScreen(
         )
     }
     var confirmDelete by rememberSaveable(trip.id) { mutableStateOf(false) }
-    val context = LocalContext.current
-    val deleteUnavailable = stringResource(R.string.trip_delete_unavailable)
     if (confirmDelete) {
         TripDeleteDialog(
-            // Dummy: löscht noch nichts, zeigt nur einen Hinweis.
+            // Übertragene Fahrten archiviert der Server, alle anderen sind danach weg
+            archived = trip.syncState == "SYNCED",
             onConfirm = {
                 confirmDelete = false
-                Toast.makeText(context, deleteUnavailable, Toast.LENGTH_SHORT).show()
+                onDelete()
             },
             onDismiss = { confirmDelete = false }
         )
@@ -243,7 +241,11 @@ internal fun TripDetailsScreen(
                         onClick = { mapFullscreen = true }
                     )
                 }
-                TripOverflowMenu(onDelete = { confirmDelete = true })
+                TripOverflowMenu(
+                    // Laufende Fahrten erst beenden
+                    deleteEnabled = !loading && trip.status != "recording",
+                    onDelete = { confirmDelete = true }
+                )
             }
 
             Column(
@@ -420,7 +422,7 @@ private fun MapOverlayButton(
 
 /** Überlauf-Menü im Kartenkopf; die Box verankert das Menü am Button. */
 @Composable
-private fun TripOverflowMenu(onDelete: () -> Unit) {
+private fun TripOverflowMenu(deleteEnabled: Boolean, onDelete: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val error = MaterialTheme.colorScheme.error
     Box {
@@ -434,6 +436,7 @@ private fun TripOverflowMenu(onDelete: () -> Unit) {
                 text = { Text(stringResource(R.string.trip_delete)) },
                 leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
                 colors = MenuDefaults.itemColors(textColor = error, leadingIconColor = error),
+                enabled = deleteEnabled,
                 onClick = {
                     expanded = false
                     onDelete()

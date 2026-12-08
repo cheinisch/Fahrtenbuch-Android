@@ -807,6 +807,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun deleteTrip(trip: Trip, onDone: () -> Unit) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(tripDetailsLoading = true, tripDetailsError = null)
+            runCatching { repository.deleteTrip(trip) }
+                .onSuccess {
+                    val trips = repository.trips(forceNetwork = false)
+                    _state.value = _state.value.copy(tripDetailsLoading = false, trips = trips)
+                    onDone()
+                }
+                .onFailure { _state.value = _state.value.copy(tripDetailsLoading = false, tripDetailsError = ApiFactory.readableError(it)) }
+        }
+    }
+
     /** Tags für die Auswahl laden (Server, sonst gespeicherte bzw. lokale Tags). */
     fun loadTags() {
         viewModelScope.launch {

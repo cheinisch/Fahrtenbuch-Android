@@ -137,7 +137,7 @@
     <string name="trip_delete">Löschen</string>
     <string name="trip_delete_title">Fahrt löschen?</string>
     <string name="trip_delete_text">Diese Fahrt wird gelöscht. Das kann nicht rückgängig gemacht werden.</string>
-    <string name="trip_delete_unavailable">Löschen ist noch nicht verfügbar</string>
+    <string name="trip_delete_text_archived">Diese Fahrt wird aus der Liste entfernt und auf dem Server ins Archiv verschoben.</string>
     <string name="trips_sync">Fahrten synchronisieren</string>
     <string name="filter_all_vehicles">Alle Fahrzeuge</string>
     <string name="filter_tag">Tag</string>
