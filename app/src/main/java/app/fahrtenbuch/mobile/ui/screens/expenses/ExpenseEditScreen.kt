@@ -21,6 +21,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -64,7 +65,7 @@ private fun Double.plain(): String =
  * der Akkustand vor und nach dem Laden dazu. Welche Kategorien und Sorten wählbar sind, hängt
  * von der Kraftstoffart des Fahrzeugs ab (Plug-in-Hybrid: Strom plus Verbrenner-Kraftstoff).
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseEditScreen(
     expense: Expense?,
