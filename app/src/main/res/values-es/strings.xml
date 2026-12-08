@@ -133,6 +133,11 @@
     <string name="trip_map_matching_rejected">Ajuste al mapa no aplicado: %1$s</string>
     <string name="trip_map_matching_failed">Error en el ajuste al mapa: %1$s</string>
     <string name="trip_detail_close_map">Cerrar mapa</string>
+    <string name="trip_detail_more">Más opciones</string>
+    <string name="trip_delete">Eliminar</string>
+    <string name="trip_delete_title">¿Eliminar el viaje?</string>
+    <string name="trip_delete_text">Este viaje se eliminará. Esta acción no se puede deshacer.</string>
+    <string name="trip_delete_unavailable">La eliminación aún no está disponible</string>
     <string name="trips_sync">Sincronizar viajes</string>
     <string name="filter_all_vehicles">Todos los vehículos</string>
     <string name="filter_tag">Etiqueta</string>

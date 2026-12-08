@@ -133,6 +133,11 @@
     <string name="trip_map_matching_rejected">Kortmatchning blev ikke anvendt: %1$s</string>
     <string name="trip_map_matching_failed">Kortmatchning mislykkedes: %1$s</string>
     <string name="trip_detail_close_map">Luk kortet</string>
+    <string name="trip_detail_more">Flere muligheder</string>
+    <string name="trip_delete">Slet</string>
+    <string name="trip_delete_title">Slet turen?</string>
+    <string name="trip_delete_text">Denne tur bliver slettet. Dette kan ikke fortrydes.</string>
+    <string name="trip_delete_unavailable">Sletning er ikke tilgængelig endnu</string>
     <string name="trips_sync">Synkroniser ture</string>
     <string name="filter_all_vehicles">Alle køretøjer</string>
     <string name="filter_tag">Tag</string>

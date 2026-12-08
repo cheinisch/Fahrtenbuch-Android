@@ -133,6 +133,11 @@
     <string name="trip_map_matching_rejected">Karttasovitusta ei käytetty: %1$s</string>
     <string name="trip_map_matching_failed">Karttasovitus epäonnistui: %1$s</string>
     <string name="trip_detail_close_map">Sulje kartta</string>
+    <string name="trip_detail_more">Lisää valintoja</string>
+    <string name="trip_delete">Poista</string>
+    <string name="trip_delete_title">Poistetaanko matka?</string>
+    <string name="trip_delete_text">Tämä matka poistetaan. Toimintoa ei voi kumota.</string>
+    <string name="trip_delete_unavailable">Poistaminen ei ole vielä käytettävissä</string>
     <string name="trips_sync">Synkronoi ajot</string>
     <string name="filter_all_vehicles">Kaikki ajoneuvot</string>
     <string name="filter_tag">Tunniste</string>

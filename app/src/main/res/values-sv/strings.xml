@@ -133,6 +133,11 @@
     <string name="trip_map_matching_rejected">Kartmatchning tillämpades inte: %1$s</string>
     <string name="trip_map_matching_failed">Kartmatchningen misslyckades: %1$s</string>
     <string name="trip_detail_close_map">Stäng kartan</string>
+    <string name="trip_detail_more">Fler alternativ</string>
+    <string name="trip_delete">Ta bort</string>
+    <string name="trip_delete_title">Ta bort resan?</string>
+    <string name="trip_delete_text">Den här resan tas bort. Detta kan inte ångras.</string>
+    <string name="trip_delete_unavailable">Det går inte att ta bort resor ännu</string>
     <string name="trips_sync">Synkronisera resor</string>
     <string name="filter_all_vehicles">Alla fordon</string>
     <string name="filter_tag">Tagg</string>

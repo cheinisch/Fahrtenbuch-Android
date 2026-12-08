@@ -133,6 +133,11 @@
     <string name="trip_map_matching_rejected">Recalage cartographique non appliqué : %1$s</string>
     <string name="trip_map_matching_failed">Échec du recalage cartographique : %1$s</string>
     <string name="trip_detail_close_map">Fermer la carte</string>
+    <string name="trip_detail_more">Plus d\'options</string>
+    <string name="trip_delete">Supprimer</string>
+    <string name="trip_delete_title">Supprimer le trajet ?</string>
+    <string name="trip_delete_text">Ce trajet sera supprimé. Cette action est irréversible.</string>
+    <string name="trip_delete_unavailable">La suppression n\'est pas encore disponible</string>
     <string name="trips_sync">Synchroniser les trajets</string>
     <string name="filter_all_vehicles">Tous les véhicules</string>
     <string name="filter_tag">Étiquette</string>

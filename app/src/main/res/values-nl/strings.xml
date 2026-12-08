@@ -133,6 +133,11 @@
     <string name="trip_map_matching_rejected">Map matching niet toegepast: %1$s</string>
     <string name="trip_map_matching_failed">Map matching mislukt: %1$s</string>
     <string name="trip_detail_close_map">Kaart sluiten</string>
+    <string name="trip_detail_more">Meer opties</string>
+    <string name="trip_delete">Verwijderen</string>
+    <string name="trip_delete_title">Rit verwijderen?</string>
+    <string name="trip_delete_text">Deze rit wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="trip_delete_unavailable">Verwijderen is nog niet beschikbaar</string>
     <string name="trips_sync">Ritten synchroniseren</string>
     <string name="filter_all_vehicles">Alle voertuigen</string>
     <string name="filter_tag">Label</string>

@@ -1,6 +1,7 @@
 package app.fahrtenbuch.mobile.ui.screens
 
 import android.graphics.drawable.GradientDrawable
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -19,9 +20,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notes
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Sync
@@ -41,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -70,6 +74,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import app.fahrtenbuch.mobile.ui.map.MapPadding
+import app.fahrtenbuch.mobile.ui.screens.trips.TripDeleteDialog
 import app.fahrtenbuch.mobile.ui.screens.trips.TripPurposeDialog
 import app.fahrtenbuch.mobile.ui.screens.trips.TripTagsDialog
 import app.fahrtenbuch.mobile.ui.common.TagChip
@@ -137,6 +142,19 @@ internal fun TripDetailsScreen(
             onCreate = onCreateTag,
             onSave = { tags -> onTags(tags) { editTags = false } },
             onDismiss = { editTags = false }
+        )
+    }
+    var confirmDelete by rememberSaveable(trip.id) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val deleteUnavailable = stringResource(R.string.trip_delete_unavailable)
+    if (confirmDelete) {
+        TripDeleteDialog(
+            // Dummy: löscht noch nichts, zeigt nur einen Hinweis.
+            onConfirm = {
+                confirmDelete = false
+                Toast.makeText(context, deleteUnavailable, Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { confirmDelete = false }
         )
     }
     var mapFullscreen by rememberSaveable(trip.id) { mutableStateOf(false) }
@@ -214,13 +232,18 @@ internal fun TripDetailsScreen(
                 }
             }
 
-            if (mapPoints.isNotEmpty()) {
-                MapOverlayButton(
-                    icon = Icons.Default.Fullscreen,
-                    contentDescription = stringResource(R.string.trip_detail_fullscreen),
-                    onClick = { mapFullscreen = true },
-                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
-                )
+            Row(
+                modifier = Modifier.align(Alignment.TopEnd).padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (mapPoints.isNotEmpty()) {
+                    MapOverlayButton(
+                        icon = Icons.Default.Fullscreen,
+                        contentDescription = stringResource(R.string.trip_detail_fullscreen),
+                        onClick = { mapFullscreen = true }
+                    )
+                }
+                TripOverflowMenu(onDelete = { confirmDelete = true })
             }
 
             Column(
@@ -391,6 +414,31 @@ private fun MapOverlayButton(
     ) {
         IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
             Icon(icon, contentDescription = contentDescription)
+        }
+    }
+}
+
+/** Überlauf-Menü im Kartenkopf; die Box verankert das Menü am Button. */
+@Composable
+private fun TripOverflowMenu(onDelete: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val error = MaterialTheme.colorScheme.error
+    Box {
+        MapOverlayButton(
+            icon = Icons.Default.MoreVert,
+            contentDescription = stringResource(R.string.trip_detail_more),
+            onClick = { expanded = true }
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.trip_delete)) },
+                leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                colors = MenuDefaults.itemColors(textColor = error, leadingIconColor = error),
+                onClick = {
+                    expanded = false
+                    onDelete()
+                }
+            )
         }
     }
 }

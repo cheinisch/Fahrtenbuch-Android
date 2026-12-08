@@ -133,6 +133,11 @@
     <string name="trip_map_matching_rejected">Map matching not applied: %1$s</string>
     <string name="trip_map_matching_failed">Map matching failed: %1$s</string>
     <string name="trip_detail_close_map">Close map</string>
+    <string name="trip_detail_more">More options</string>
+    <string name="trip_delete">Delete</string>
+    <string name="trip_delete_title">Delete trip?</string>
+    <string name="trip_delete_text">This trip will be deleted. This cannot be undone.</string>
+    <string name="trip_delete_unavailable">Deleting trips is not available yet</string>
     <string name="trips_sync">Sync trips</string>
     <string name="filter_all_vehicles">All vehicles</string>
     <string name="filter_tag">Tag</string>
