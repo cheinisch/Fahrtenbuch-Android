@@ -551,6 +551,7 @@
     <string name="settings_gps_debug_text">Notificación de estado del GPS y un archivo de registro por viaje.</string>
     <string name="gps_debug_channel">Depuración GPS</string>
     <string name="gps_debug_title">Estado del GPS (depuración)</string>
+    <string name="gps_debug_title_bluetooth">Estado del GPS (depuración) / %1$s activo</string>
     <string name="gps_debug_provider">Proveedor: %1$s</string>
     <string name="gps_debug_gps_on">GPS activado: sí</string>
     <string name="gps_debug_gps_off">GPS activado: no</string>

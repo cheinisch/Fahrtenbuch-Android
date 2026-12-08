@@ -551,6 +551,7 @@
     <string name="settings_gps_debug_text">Notification d\'état GPS et un fichier journal par trajet.</string>
     <string name="gps_debug_channel">Débogage GPS</string>
     <string name="gps_debug_title">État GPS (débogage)</string>
+    <string name="gps_debug_title_bluetooth">État GPS (débogage) / %1$s actif</string>
     <string name="gps_debug_provider">Fournisseur : %1$s</string>
     <string name="gps_debug_gps_on">GPS activé : oui</string>
     <string name="gps_debug_gps_off">GPS activé : non</string>

@@ -544,6 +544,7 @@
     <string name="settings_gps_debug_text">GPS-tilailmoitus ja lokitiedosto jokaisesta ajosta.</string>
     <string name="gps_debug_channel">GPS-vianetsintä</string>
     <string name="gps_debug_title">GPS-tila (vianetsintä)</string>
+    <string name="gps_debug_title_bluetooth">GPS-tila (vianetsintä) / %1$s aktiivinen</string>
     <string name="gps_debug_provider">Lähde: %1$s</string>
     <string name="gps_debug_gps_on">GPS käytössä: kyllä</string>
     <string name="gps_debug_gps_off">GPS käytössä: ei</string>

@@ -558,6 +558,7 @@
     <string name="settings_gps_debug_text">Powiadomienie o stanie GPS i plik dziennika dla każdego przejazdu.</string>
     <string name="gps_debug_channel">Debugowanie GPS</string>
     <string name="gps_debug_title">Stan GPS (debugowanie)</string>
+    <string name="gps_debug_title_bluetooth">Stan GPS (debugowanie) / aktywne: %1$s</string>
     <string name="gps_debug_provider">Dostawca: %1$s</string>
     <string name="gps_debug_gps_on">GPS włączony: tak</string>
     <string name="gps_debug_gps_off">GPS włączony: nie</string>

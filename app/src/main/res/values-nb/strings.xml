@@ -544,6 +544,7 @@
     <string name="settings_gps_debug_text">GPS-statusvarsel og en loggfil per tur.</string>
     <string name="gps_debug_channel">GPS-feilsøking</string>
     <string name="gps_debug_title">GPS-status (feilsøking)</string>
+    <string name="gps_debug_title_bluetooth">GPS-status (feilsøking) / %1$s aktiv</string>
     <string name="gps_debug_provider">Leverandør: %1$s</string>
     <string name="gps_debug_gps_on">GPS aktivert: ja</string>
     <string name="gps_debug_gps_off">GPS aktivert: nei</string>

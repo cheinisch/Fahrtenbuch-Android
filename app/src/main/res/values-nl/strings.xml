@@ -544,6 +544,7 @@
     <string name="settings_gps_debug_text">GPS-statusmelding en een logbestand per rit.</string>
     <string name="gps_debug_channel">GPS-debug</string>
     <string name="gps_debug_title">GPS-status (debug)</string>
+    <string name="gps_debug_title_bluetooth">GPS-status (debug) / %1$s actief</string>
     <string name="gps_debug_provider">Provider: %1$s</string>
     <string name="gps_debug_gps_on">GPS ingeschakeld: ja</string>
     <string name="gps_debug_gps_off">GPS ingeschakeld: nee</string>

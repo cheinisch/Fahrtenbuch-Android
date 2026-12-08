@@ -544,6 +544,7 @@
     <string name="settings_gps_debug_text">GPS status notification and a log file per trip.</string>
     <string name="gps_debug_channel">GPS debug</string>
     <string name="gps_debug_title">GPS status (debug)</string>
+    <string name="gps_debug_title_bluetooth">GPS status (debug) / %1$s active</string>
     <string name="gps_debug_provider">Provider: %1$s</string>
     <string name="gps_debug_gps_on">GPS enabled: yes</string>
     <string name="gps_debug_gps_off">GPS enabled: no</string>

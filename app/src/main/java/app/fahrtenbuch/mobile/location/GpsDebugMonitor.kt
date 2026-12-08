@@ -1,13 +1,16 @@
 package app.fahrtenbuch.mobile.location
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -15,11 +18,19 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import app.fahrtenbuch.mobile.R
+import app.fahrtenbuch.mobile.data.api.SessionStore
+import app.fahrtenbuch.mobile.data.local.OfflineDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
  * Debug-Modus während einer Fahrt:
  * - zweite Benachrichtigung mit Provider, GPS-Status, Fix und Satelliten
+ *   (bei Bluetooth-Fahrten mit dem Gerätenamen im Titel)
  * - Logdatei pro Fahrt ([GpsDebugLog]) mit Positionen, Fix-Wechseln und Satelliten-Snapshots
  *
  * Alle Zugriffe laufen auf dem Main-Looper; der Service ruft [onLocation] aus seinem Callback auf.
@@ -45,6 +56,10 @@ object GpsDebugMonitor {
     private var satellitesInView = 0
     private var satellitesInFix = 0
     private var tickCount = 0
+
+    /** Name für den Titel; null = kein Bluetooth-Gerät oder noch nicht ermittelt. */
+    private var bluetoothName: String? = null
+    private var vehicleNameJob: Job? = null
 
     private var prevHasFix: Boolean? = null
     private var prevGpsEnabled: Boolean? = null
@@ -97,6 +112,7 @@ object GpsDebugMonitor {
         appContext = app
         active = true
         resetState()
+        resolveBluetoothName(app)
         createChannel(app)
         startedAtMs = System.currentTimeMillis()
         GpsDebugLog.open(app, tripId)
@@ -225,7 +241,10 @@ object GpsDebugMonitor {
         if (!manager.areNotificationsEnabled()) return
         val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(ctx.getString(R.string.gps_debug_title))
+            .setContentTitle(
+                bluetoothName?.let { ctx.getString(R.string.gps_debug_title_bluetooth, it) }
+                    ?: ctx.getString(R.string.gps_debug_title)
+            )
             .setContentText(lines.first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
@@ -236,7 +255,39 @@ object GpsDebugMonitor {
         runCatching { manager.notify(NOTIFICATION_ID, notification) }
     }
 
+    /** Einmal pro Start, damit nicht jeder Tick Bluetooth oder Datenbank abfragt. */
+    private fun resolveBluetoothName(context: Context) {
+        val store = SessionStore(context)
+        val mac = store.activeBluetoothMac ?: return
+        bluetoothName = deviceName(context, mac)
+        if (bluetoothName != null) return
+        val vehicleId = store.activeVehicleId ?: return
+        // Abbruch in resetState verhindert, dass ein alter Name in die nächste Fahrt gerät
+        vehicleNameJob = CoroutineScope(Dispatchers.Main).launch {
+            val name = withContext(Dispatchers.IO) {
+                runCatching { OfflineDatabase.get(context).dao().vehicle(vehicleId)?.name }.getOrNull()
+            }
+            bluetoothName = name?.takeIf { it.isNotBlank() }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun deviceName(context: Context, mac: String): String? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            ActivityCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) return null
+        // SecurityException bzw. ungültige MAC (IllegalArgumentException) -> Fallback
+        return runCatching {
+            val device = context.getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(mac)
+            val alias = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) device?.alias else null
+            alias?.takeIf { it.isNotBlank() } ?: device?.name?.takeIf { it.isNotBlank() }
+        }.getOrNull()
+    }
+
     private fun resetState() {
+        vehicleNameJob?.cancel()
+        vehicleNameJob = null
+        bluetoothName = null
         lastFixAtMs = null
         lastFixProvider = null
         lastFixAccuracy = null
