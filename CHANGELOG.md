@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-09
+
 ### Added
 
+- Trips can be deleted from the trip details (overflow menu next to the fullscreen button, with confirmation). In local mode and for trips not yet uploaded, the trip and its GPS points are removed permanently; synced trips are moved to the server archive (the server must be reachable). Running or paused recordings cannot be deleted.
+- Cost tracking (server mode): a new "Costs" tab for fuel, charging and other vehicle costs, shown only when the server admin has enabled cost tracking. Costs can be added, edited and deleted on their own screen. The form adapts to the cost type and the vehicle's fuel type (electric: charging only; plug-in hybrid: fuel and charging; battery level before/after for charging entries), and only shows fields that fit the cost type, plus a period from/to. The list has filters (year, month, cost type, search) and pages of 25 entries.
+- Fuel type per vehicle (petrol, diesel, electric, plug-in hybrid, gas), editable in the vehicle editor, in local and server mode.
 - GPS debug mode (Settings → Notifications → "GPS debug mode"), opened as its own dialog. While a trip is recorded, a second notification shows the provider of the last position, whether GPS is enabled, whether there is a current fix (age and accuracy) and the satellites visible and used in the fix per constellation. Every trip with debug mode on is written to a log file on the device: when the Bluetooth device connects, a diagnostics block (app/Android version, device, Play services, location permissions, location and GNSS provider state, GNSS chip, power saving and location power saving mode, battery optimization, Doze, background restriction, standby bucket, battery, app settings), then every fix, fix lost/regained, a status snapshot every 10 s, Bluetooth disconnect and a summary (duration, fixes, time to first fix). The dialog lists the log files (newest first, up to 50 kept) to download or delete. Log files stay on the device. For trips started via Bluetooth, the title of the status notification also names the connected device (or the vehicle if the device has no readable name).
-- Trips can be deleted from the trip details (overflow menu, with confirmation). In local mode and for trips not yet uploaded the trip and its GPS points are removed permanently; synced trips are moved to the server archive (needs the server to be reachable). Running recordings cannot be deleted.
 
 ### Fixed
 
