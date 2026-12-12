@@ -565,7 +565,9 @@
     <string name="gps_debug_log_export_failed">Loggfilen kunne ikke lagres.</string>
     <string name="gps_no_fix_channel">GPS-mottak</string>
     <string name="gps_no_fix_title">Ikke GPS-mottak</string>
-    <string name="gps_no_fix_text">Turen registreres, men ingen posisjon er mottatt ennå. Sjekk at posisjon er slått på og at appen har tilgang til nøyaktig posisjon.</string>
+    <string name="gps_no_fix_text">Turen registreres, men ingen nøyaktig posisjon er mottatt ennå. Sjekk at posisjon er slått på og at appen har tilgang til nøyaktig posisjon.</string>
+    <string name="gps_power_save_title">Batterisparing slår av GPS</string>
+    <string name="gps_power_save_text">Med skjermen av registreres ingen rute. Slå av batterisparing under turen.</string>
     <!-- Kosten -->
     <string name="nav_costs">Kostnader</string>
     <string name="expenses_title">Kostnader</string>

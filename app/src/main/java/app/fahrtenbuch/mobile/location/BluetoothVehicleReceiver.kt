@@ -143,6 +143,8 @@ class BluetoothVehicleReceiver : BroadcastReceiver() {
             return
         }
         if (store.gpsDebugMode) {
+            // Nach einem Prozess-Neustart ist keine Datei offen, die Zeile ginge sonst verloren
+            GpsDebugLog.open(context, localId)
             GpsDebugLog.log("BT getrennt: mac=$mac, Pause=${store.tripMergeGapSeconds} s")
         }
         val dao = OfflineDatabase.get(context).dao()

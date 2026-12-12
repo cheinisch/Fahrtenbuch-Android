@@ -565,7 +565,9 @@
     <string name="gps_debug_log_export_failed">Die Logdatei konnte nicht gespeichert werden.</string>
     <string name="gps_no_fix_channel">GPS-Empfang</string>
     <string name="gps_no_fix_title">Kein GPS-Empfang</string>
-    <string name="gps_no_fix_text">Die Fahrt wird aufgezeichnet, aber es kam noch keine Position. Prüfe, ob der Standort an ist und die App den genauen Standort nutzen darf.</string>
+    <string name="gps_no_fix_text">Die Fahrt wird aufgezeichnet, aber es kam noch keine genaue Position. Prüfe, ob der Standort an ist und die App den genauen Standort nutzen darf.</string>
+    <string name="gps_power_save_title">Energiesparmodus schaltet GPS ab</string>
+    <string name="gps_power_save_text">Bei ausgeschaltetem Bildschirm wird keine Route aufgezeichnet. Schalte den Energiesparmodus während der Fahrt aus.</string>
     <!-- Kosten -->
     <string name="nav_costs">Kosten</string>
     <string name="expenses_title">Kosten</string>

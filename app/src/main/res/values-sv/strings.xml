@@ -565,7 +565,9 @@
     <string name="gps_debug_log_export_failed">Loggfilen kunde inte sparas.</string>
     <string name="gps_no_fix_channel">GPS-mottagning</string>
     <string name="gps_no_fix_title">Ingen GPS-mottagning</string>
-    <string name="gps_no_fix_text">Resan registreras, men ingen position har tagits emot än. Kontrollera att plats är på och att appen har åtkomst till exakt plats.</string>
+    <string name="gps_no_fix_text">Resan registreras, men ingen exakt position har tagits emot än. Kontrollera att plats är på och att appen har åtkomst till exakt plats.</string>
+    <string name="gps_power_save_title">Batterisparläget stänger av GPS</string>
+    <string name="gps_power_save_text">Med skärmen släckt spelas ingen rutt in. Stäng av batterisparläget under resan.</string>
     <!-- Kosten -->
     <string name="nav_costs">Kostnader</string>
     <string name="expenses_title">Kostnader</string>

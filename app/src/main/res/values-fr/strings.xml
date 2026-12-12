@@ -572,7 +572,9 @@
     <string name="gps_debug_log_export_failed">Le fichier journal n\'a pas pu être enregistré.</string>
     <string name="gps_no_fix_channel">Réception GPS</string>
     <string name="gps_no_fix_title">Pas de réception GPS</string>
-    <string name="gps_no_fix_text">Le trajet est enregistré, mais aucune position n\'a encore été reçue. Vérifiez que la localisation est activée et que l\'application a accès à la position précise.</string>
+    <string name="gps_no_fix_text">Le trajet est enregistré, mais aucune position précise n\'a encore été reçue. Vérifiez que la localisation est activée et que l\'application a accès à la position précise.</string>
+    <string name="gps_power_save_title">L\'économiseur de batterie coupe le GPS</string>
+    <string name="gps_power_save_text">Écran éteint, aucun itinéraire n\'est enregistré. Désactivez l\'économiseur de batterie pendant le trajet.</string>
     <!-- Kosten -->
     <string name="nav_costs">Frais</string>
     <string name="expenses_title">Frais</string>

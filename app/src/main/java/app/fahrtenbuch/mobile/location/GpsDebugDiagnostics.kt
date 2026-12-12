@@ -11,6 +11,7 @@ import android.location.LocationManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
+import java.time.Instant
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -96,11 +97,46 @@ object GpsDebugDiagnostics {
             "${level * 100 / scale} %, ${if (plugged) "lädt" else "nicht am Strom"}"
         }
 
+        // Zeigt, warum Android die App zuletzt beendet hat (z. B. mitten in der vorigen Fahrt)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            lines += "== Letzte Prozessenden"
+            runCatching { am.getHistoricalProcessExitReasons(null, 0, 5) }
+                .onSuccess { exits ->
+                    if (exits.isEmpty()) lines += "  keine"
+                    exits.forEach {
+                        lines += "  ${Instant.ofEpochMilli(it.timestamp)} reason=${exitReason(it.reason)} " +
+                            "status=${it.status} importance=${it.importance} ${it.description ?: ""}"
+                    }
+                }
+                .onFailure { lines += "  nicht lesbar: ${it.message}" }
+        }
+
         lines += "== App-Einstellungen"
         add("Modus") { store.appMode }
         add("GPS-Intervall") { "${store.trackingIntervalSeconds} s" }
         add("Pause zum Zusammenführen") { "${store.tripMergeGapSeconds} s" }
         return lines
+    }
+
+    /** Zahlenwerte aus ApplicationExitInfo (REASON_*). */
+    private fun exitReason(reason: Int) = when (reason) {
+        1 -> "selbst beendet"
+        2 -> "Signal"
+        3 -> "Speichermangel"
+        4 -> "Absturz"
+        5 -> "nativer Absturz"
+        6 -> "ANR"
+        7 -> "Startfehler"
+        8 -> "Berechtigung geändert"
+        9 -> "zu hoher Ressourcenverbrauch"
+        10 -> "vom Nutzer beendet"
+        11 -> "Nutzer gestoppt"
+        12 -> "Abhängigkeit beendet"
+        13 -> "sonstiges"
+        14 -> "eingefroren"
+        15 -> "Paketstatus geändert"
+        16 -> "App aktualisiert"
+        else -> "unbekannt ($reason)"
     }
 
     private fun locationPowerSaveMode(mode: Int) = when (mode) {

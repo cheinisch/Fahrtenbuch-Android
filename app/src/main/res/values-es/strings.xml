@@ -572,7 +572,9 @@
     <string name="gps_debug_log_export_failed">No se pudo guardar el archivo de registro.</string>
     <string name="gps_no_fix_channel">Recepción GPS</string>
     <string name="gps_no_fix_title">Sin recepción GPS</string>
-    <string name="gps_no_fix_text">El viaje se está registrando, pero todavía no se ha recibido ninguna posición. Comprueba que la ubicación esté activada y que la app tenga acceso a la ubicación precisa.</string>
+    <string name="gps_no_fix_text">El viaje se está registrando, pero todavía no se ha recibido ninguna posición precisa. Comprueba que la ubicación esté activada y que la app tenga acceso a la ubicación precisa.</string>
+    <string name="gps_power_save_title">El ahorro de batería desactiva el GPS</string>
+    <string name="gps_power_save_text">Con la pantalla apagada no se registra la ruta. Desactiva el ahorro de batería durante el viaje.</string>
     <!-- Kosten -->
     <string name="nav_costs">Costes</string>
     <string name="expenses_title">Costes</string>

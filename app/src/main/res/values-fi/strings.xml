@@ -565,7 +565,9 @@
     <string name="gps_debug_log_export_failed">Lokitiedostoa ei voitu tallentaa.</string>
     <string name="gps_no_fix_channel">GPS-vastaanotto</string>
     <string name="gps_no_fix_title">Ei GPS-vastaanottoa</string>
-    <string name="gps_no_fix_text">Ajoa tallennetaan, mutta sijaintia ei ole vielä saatu. Tarkista, että sijainti on päällä ja sovelluksella on lupa tarkkaan sijaintiin.</string>
+    <string name="gps_no_fix_text">Ajoa tallennetaan, mutta tarkkaa sijaintia ei ole vielä saatu. Tarkista, että sijainti on päällä ja sovelluksella on lupa tarkkaan sijaintiin.</string>
+    <string name="gps_power_save_title">Virransäästö poistaa GPS:n käytöstä</string>
+    <string name="gps_power_save_text">Näytön ollessa pois päältä reittiä ei tallenneta. Poista virransäästö käytöstä ajon ajaksi.</string>
     <!-- Kosten -->
     <string name="nav_costs">Kulut</string>
     <string name="expenses_title">Kulut</string>

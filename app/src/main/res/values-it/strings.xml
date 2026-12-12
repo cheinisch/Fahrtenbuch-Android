@@ -572,7 +572,9 @@
     <string name="gps_debug_log_export_failed">Impossibile salvare il file di log.</string>
     <string name="gps_no_fix_channel">Ricezione GPS</string>
     <string name="gps_no_fix_title">Nessuna ricezione GPS</string>
-    <string name="gps_no_fix_text">Il viaggio viene registrato, ma non è ancora arrivata nessuna posizione. Controlla che la localizzazione sia attiva e che l\'app possa usare la posizione precisa.</string>
+    <string name="gps_no_fix_text">Il viaggio viene registrato, ma non è ancora arrivata nessuna posizione precisa. Controlla che la localizzazione sia attiva e che l\'app possa usare la posizione precisa.</string>
+    <string name="gps_power_save_title">Il risparmio energetico disattiva il GPS</string>
+    <string name="gps_power_save_text">A schermo spento il percorso non viene registrato. Disattiva il risparmio energetico durante il viaggio.</string>
     <!-- Kosten -->
     <string name="nav_costs">Costi</string>
     <string name="expenses_title">Costi</string>

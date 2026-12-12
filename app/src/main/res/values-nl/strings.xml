@@ -565,7 +565,9 @@
     <string name="gps_debug_log_export_failed">Het logbestand kon niet worden opgeslagen.</string>
     <string name="gps_no_fix_channel">GPS-ontvangst</string>
     <string name="gps_no_fix_title">Geen GPS-ontvangst</string>
-    <string name="gps_no_fix_text">De rit wordt geregistreerd, maar er is nog geen positie ontvangen. Controleer of locatie aan staat en de app precieze locatie mag gebruiken.</string>
+    <string name="gps_no_fix_text">De rit wordt geregistreerd, maar er is nog geen nauwkeurige positie ontvangen. Controleer of locatie aan staat en de app precieze locatie mag gebruiken.</string>
+    <string name="gps_power_save_title">Batterijbesparing schakelt gps uit</string>
+    <string name="gps_power_save_text">Met het scherm uit wordt geen route vastgelegd. Zet batterijbesparing uit tijdens de rit.</string>
     <!-- Kosten -->
     <string name="nav_costs">Kosten</string>
     <string name="expenses_title">Kosten</string>

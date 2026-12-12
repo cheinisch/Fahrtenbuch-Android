@@ -58,6 +58,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.fahrtenbuch.mobile.R
+import app.fahrtenbuch.mobile.location.isGpsBlockedByPowerSaver
 
 /** Aktueller Stand der Berechtigungen für die automatische Fahrtenaufzeichnung. */
 @Immutable
@@ -68,10 +69,12 @@ data class PermissionStatus(
     val extras: Boolean,
     val extrasRequired: Boolean,
     /** Keine Akku-Optimierung und keine Hintergrund-Einschränkung („Energie sparen“). */
-    val batteryUnrestricted: Boolean = true
+    val batteryUnrestricted: Boolean = true,
+    /** Der Energiesparmodus schaltet gerade das GPS bei dunklem Bildschirm ab. */
+    val gpsBlockedByPowerSaver: Boolean = false
 ) {
     val missingCount: Int
-        get() = listOf(foregroundLocation, backgroundLocation, extras || !extrasRequired, batteryUnrestricted).count { !it }
+        get() = listOf(foregroundLocation, backgroundLocation, extras || !extrasRequired, batteryUnrestricted, !gpsBlockedByPowerSaver).count { !it }
     val allGranted: Boolean get() = missingCount == 0
 }
 
@@ -98,7 +101,8 @@ fun rememberPermissionStatus(): Pair<PermissionStatus, () -> Unit> {
             backgroundLocation = context.isGranted(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
             extras = extraPermissions().all { context.isGranted(it) },
             extrasRequired = extraPermissions().isNotEmpty(),
-            batteryUnrestricted = isBatteryUnrestricted(context)
+            batteryUnrestricted = isBatteryUnrestricted(context),
+            gpsBlockedByPowerSaver = isGpsBlockedByPowerSaver(context)
         )
     }
     return status to { refresh++ }
@@ -179,6 +183,19 @@ fun PermissionChecklist(
                 onAction = {
                     if (extrasDenied && extraPermissions().none { context.canAskAgain(it) }) openAppSettings(context)
                     else extrasLauncher.launch(extraPermissions().toTypedArray())
+                }
+            )
+        }
+        if (status.gpsBlockedByPowerSaver) {
+            PermissionStep(
+                icon = Icons.Outlined.BatteryAlert,
+                title = stringResource(R.string.gps_power_save_title),
+                text = stringResource(R.string.gps_power_save_text),
+                granted = false,
+                enabled = true,
+                actionLabel = stringResource(R.string.permissions_battery_action),
+                onAction = {
+                    context.startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
             )
         }

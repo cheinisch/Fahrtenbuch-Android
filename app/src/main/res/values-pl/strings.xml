@@ -579,7 +579,9 @@
     <string name="gps_debug_log_export_failed">Nie udało się zapisać pliku dziennika.</string>
     <string name="gps_no_fix_channel">Odbiór GPS</string>
     <string name="gps_no_fix_title">Brak odbioru GPS</string>
-    <string name="gps_no_fix_text">Przejazd jest rejestrowany, ale nie odebrano jeszcze żadnej pozycji. Sprawdź, czy lokalizacja jest włączona i czy aplikacja ma dostęp do dokładnej lokalizacji.</string>
+    <string name="gps_no_fix_text">Przejazd jest rejestrowany, ale nie odebrano jeszcze żadnej dokładnej pozycji. Sprawdź, czy lokalizacja jest włączona i czy aplikacja ma dostęp do dokładnej lokalizacji.</string>
+    <string name="gps_power_save_title">Oszczędzanie baterii wyłącza GPS</string>
+    <string name="gps_power_save_text">Przy wyłączonym ekranie trasa nie jest zapisywana. Wyłącz oszczędzanie baterii na czas przejazdu.</string>
     <!-- Kosten -->
     <string name="nav_costs">Koszty</string>
     <string name="expenses_title">Koszty</string>

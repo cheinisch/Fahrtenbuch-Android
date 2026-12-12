@@ -567,7 +567,9 @@
     <string name="gps_debug_log_export_failed">The log file could not be saved.</string>
     <string name="gps_no_fix_channel">GPS reception</string>
     <string name="gps_no_fix_title">No GPS reception</string>
-    <string name="gps_no_fix_text">The trip is being recorded, but no position has been received yet. Check that location is on and the app has precise location access.</string>
+    <string name="gps_no_fix_text">The trip is being recorded, but no accurate position has been received yet. Check that location is on and the app has precise location access.</string>
+    <string name="gps_power_save_title">Battery saver turns off GPS</string>
+    <string name="gps_power_save_text">With the screen off, no route is recorded. Turn battery saver off while driving.</string>
     <!-- Kosten -->
     <string name="nav_costs">Costs</string>
     <string name="expenses_title">Costs</string>

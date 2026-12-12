@@ -57,7 +57,8 @@ class TripTrackingService : Service() {
     private val callback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             result.locations.forEach { GpsDebugMonitor.onLocation(it) }
-            if (result.locations.isNotEmpty() && !anyFixReceived) {
+            // Grobe Netzwerk-Positionen zählen nicht, sonst käme trotz fehlendem GPS nie eine Warnung
+            if (!anyFixReceived && result.locations.any { isUsableFix(it) }) {
                 anyFixReceived = true
                 handler.removeCallbacks(noFixWarning)
                 NotificationManagerCompat.from(this@TripTrackingService).cancel(NO_FIX_NOTIFICATION_ID)
@@ -156,9 +157,23 @@ class TripTrackingService : Service() {
         locationClient.requestLocationUpdates(firstFixRequest, callback, mainLooper)
         handler.postDelayed(firstFixTimeout, FIRST_FIX_TIMEOUT_MS)
         handler.postDelayed(noFixWarning, NO_FIX_WARNING_MS)
+
+        NotificationManagerCompat.from(this).cancel(POWER_SAVE_NOTIFICATION_ID)
+        if (isGpsBlockedByPowerSaver(this)) {
+            GpsDebugMonitor.log("WARNUNG: Energiesparmodus schaltet das GPS bei Bildschirm aus ab")
+            showWarning(POWER_SAVE_NOTIFICATION_ID, R.string.gps_power_save_title, R.string.gps_power_save_text)
+        }
     }
 
-    private fun showNoFixWarning() {
+    /** Mit „Ungefähr“ ist jede Position grob, dort zählt deshalb jede. */
+    private fun isUsableFix(location: android.location.Location): Boolean =
+        ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ||
+            (location.hasAccuracy() && location.accuracy <= MAX_USABLE_ACCURACY_M)
+
+    private fun showNoFixWarning() =
+        showWarning(NO_FIX_NOTIFICATION_ID, R.string.gps_no_fix_title, R.string.gps_no_fix_text)
+
+    private fun showWarning(id: Int, title: Int, text: Int) {
         if (!store.notificationsEnabled) return
         val manager = NotificationManagerCompat.from(this)
         if (!manager.areNotificationsEnabled()) return
@@ -171,15 +186,15 @@ class TripTrackingService : Service() {
         )
         val notification = NotificationCompat.Builder(this, WARNING_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(getString(R.string.gps_no_fix_title))
-            .setContentText(getString(R.string.gps_no_fix_text))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(getString(R.string.gps_no_fix_text)))
+            .setContentTitle(getString(title))
+            .setContentText(getString(text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(getString(text)))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .setContentIntent(openApp)
             .build()
-        runCatching { manager.notify(NO_FIX_NOTIFICATION_ID, notification) }
+        runCatching { manager.notify(id, notification) }
     }
 
     private fun switchToNormalTracking() {
@@ -200,6 +215,9 @@ class TripTrackingService : Service() {
         handler.removeCallbacks(firstFixTimeout)
         handler.removeCallbacks(noFixWarning)
         GpsDebugMonitor.stop(this)
+        // Nach einem Prozess-Neustart läuft kein Monitor, die Logdatei kann trotzdem offen sein
+        GpsDebugLog.close()
+        NotificationManagerCompat.from(this).cancel(POWER_SAVE_NOTIFICATION_ID)
         locationClient.removeLocationUpdates(callback)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -221,6 +239,8 @@ class TripTrackingService : Service() {
         private const val CHANNEL_ID = "trip_tracking"
         private const val NOTIFICATION_ID = 1001
         private const val NO_FIX_NOTIFICATION_ID = 1003
+        private const val POWER_SAVE_NOTIFICATION_ID = 1004
+        private const val MAX_USABLE_ACCURACY_M = 50f
         private const val WARNING_CHANNEL_ID = "gps_no_fix"
         private const val FIRST_FIX_TIMEOUT_MS = 60_000L
         private const val NO_FIX_WARNING_MS = 3 * 60_000L

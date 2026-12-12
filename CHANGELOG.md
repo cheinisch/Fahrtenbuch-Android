@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Warning at trip start and a step in the permission checklist when battery saver turns off GPS while the screen is off.
+- The GPS debug log lists why Android ended the app's last processes (Android 11 and later).
+
+### Fixed
+
+- The "No GPS reception" notification never appeared when only coarse network positions arrived; with precise location access it now requires a position of 50 m or better.
+- Lines such as the Bluetooth disconnect were missing from the GPS debug log after the app process had been restarted.
+
 ## [0.8.3] - 2026-12-09
 
 ### Added

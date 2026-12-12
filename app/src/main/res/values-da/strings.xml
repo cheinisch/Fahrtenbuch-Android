@@ -565,7 +565,9 @@
     <string name="gps_debug_log_export_failed">Logfilen kunne ikke gemmes.</string>
     <string name="gps_no_fix_channel">GPS-modtagelse</string>
     <string name="gps_no_fix_title">Ingen GPS-modtagelse</string>
-    <string name="gps_no_fix_text">Turen registreres, men der er endnu ikke modtaget nogen position. Kontrollér, at placering er slået til, og at appen har adgang til præcis placering.</string>
+    <string name="gps_no_fix_text">Turen registreres, men der er endnu ikke modtaget nogen præcis position. Kontrollér, at placering er slået til, og at appen har adgang til præcis placering.</string>
+    <string name="gps_power_save_title">Batterisparefunktionen slår GPS fra</string>
+    <string name="gps_power_save_text">Når skærmen er slukket, registreres der ingen rute. Slå batterisparefunktionen fra under turen.</string>
     <!-- Kosten -->
     <string name="nav_costs">Udgifter</string>
     <string name="expenses_title">Udgifter</string>
