@@ -32,6 +32,10 @@
     <string name="setup_vehicle">Configurar veículo</string>
     <string name="setup_vehicle_description">Crie o seu veículo e depois atribua-lhe o dispositivo Bluetooth.</string>
     <string name="vehicle_name">Nome do veículo</string>
+    <string name="vehicle_manufacturer">Fabricante</string>
+    <string name="vehicle_manufacturer_none">Não especificado</string>
+    <string name="vehicle_manufacturer_other">Outro</string>
+    <string name="vehicle_manufacturer_custom">Nome do fabricante</string>
     <string name="vehicle_example">p. ex. Škoda Karoq</string>
     <string name="license_plate_optional">Matrícula (opcional)</string>
     <string name="vehicle_step_one">Passo 1 de 2 · Dados do veículo</string>

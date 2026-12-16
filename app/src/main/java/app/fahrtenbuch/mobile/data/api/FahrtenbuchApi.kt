@@ -35,6 +35,7 @@ import app.fahrtenbuch.mobile.data.model.TrackingPointsRequest
 import app.fahrtenbuch.mobile.data.model.Trip
 import app.fahrtenbuch.mobile.data.model.TripInput
 import app.fahrtenbuch.mobile.data.model.UpdateVehicleRequest
+import app.fahrtenbuch.mobile.data.model.VehicleManufacturerList
 import app.fahrtenbuch.mobile.data.model.User
 import app.fahrtenbuch.mobile.data.model.Uuid
 import app.fahrtenbuch.mobile.data.model.Vehicle
@@ -221,6 +222,9 @@ interface FahrtenbuchApi {
     // ---------------------------------------------------------------------
     // Fahrzeuge
     // ---------------------------------------------------------------------
+
+    @GET("vehicles/manufacturers")
+    suspend fun getVehicleManufacturers(): VehicleManufacturerList
 
     @GET("vehicles")
     suspend fun getVehicles(): List<Vehicle>

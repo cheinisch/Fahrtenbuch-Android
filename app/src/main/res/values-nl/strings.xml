@@ -32,6 +32,10 @@
     <string name="setup_vehicle">Voertuig instellen</string>
     <string name="setup_vehicle_description">Maak je voertuig aan en koppel daarna het Bluetooth-apparaat.</string>
     <string name="vehicle_name">Naam van het voertuig</string>
+    <string name="vehicle_manufacturer">Fabrikant</string>
+    <string name="vehicle_manufacturer_none">Niet opgegeven</string>
+    <string name="vehicle_manufacturer_other">Overig</string>
+    <string name="vehicle_manufacturer_custom">Naam van de fabrikant</string>
     <string name="vehicle_example">bijv. Škoda Karoq</string>
     <string name="license_plate_optional">Kenteken (optioneel)</string>
     <string name="vehicle_step_one">Stap 1 van 2 · Voertuiggegevens</string>

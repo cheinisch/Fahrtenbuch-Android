@@ -347,7 +347,8 @@ private fun Vehicle.toEntity() = VehicleEntity(
     isDefault = isDefault,
     isOwner = isOwner,
     fuelType = fuelType,
-    secondaryFuelType = secondaryFuelType
+    secondaryFuelType = secondaryFuelType,
+    manufacturer = manufacturer
 )
 
 private fun Trip.toEntity() = TripEntity(

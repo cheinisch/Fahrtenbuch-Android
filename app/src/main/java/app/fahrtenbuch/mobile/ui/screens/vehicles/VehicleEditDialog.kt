@@ -47,6 +47,7 @@ import java.time.LocalDate
 @Composable
 fun VehicleEditDialog(
     vehicle: Vehicle,
+    manufacturers: List<String>,
     loading: Boolean,
     onDismiss: () -> Unit,
     onSave: (VehicleDetails) -> Unit
@@ -54,6 +55,7 @@ fun VehicleEditDialog(
     val prefs = LocalUserPreferences.current
     var name by remember(vehicle.id) { mutableStateOf(vehicle.name) }
     var licensePlate by remember(vehicle.id) { mutableStateOf(vehicle.licensePlate.orEmpty()) }
+    var manufacturer by remember(vehicle.id) { mutableStateOf(vehicle.manufacturer.orEmpty()) }
     var fuelType by remember(vehicle.id) { mutableStateOf(FuelType.from(vehicle.fuelType)) }
     var secondaryFuelType by remember(vehicle.id) { mutableStateOf(FuelType.from(vehicle.secondaryFuelType)) }
     var acquisition by remember(vehicle.id) { mutableStateOf(vehicle.acquisitionType) }
@@ -108,6 +110,7 @@ fun VehicleEditDialog(
                     enabled = !loading,
                     modifier = Modifier.fillMaxWidth()
                 )
+                ManufacturerField(manufacturer, manufacturers, enabled = !loading) { manufacturer = it }
 
                 Text(
                     stringResource(R.string.vehicles_fuel_type),
@@ -222,6 +225,8 @@ fun VehicleEditDialog(
                         VehicleDetails(
                             name = name.trim(),
                             licensePlate = licensePlate.trim().ifBlank { null },
+                            manufacturer = manufacturer.trim().ifBlank { null },
+                            manufacturerChanged = manufacturer.trim() != vehicle.manufacturer.orEmpty().trim(),
                             fuelType = fuelType,
                             secondaryFuelType = secondaryFuelType.takeIf { fuelType == FuelType.PLUGIN_HYBRID },
                             acquisitionType = acquisition,

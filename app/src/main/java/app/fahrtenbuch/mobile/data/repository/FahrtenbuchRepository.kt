@@ -429,13 +429,21 @@ class FahrtenbuchRepository(
         return dao.vehicles().map(VehicleEntity::toModel)
     }
 
-    suspend fun createVehicle(name: String, licensePlate: String?): Vehicle {
+    suspend fun vehicleManufacturers(): List<String> {
+        if (store.isLocalMode) return DEFAULT_MANUFACTURERS
+        return runCatching { api.getVehicleManufacturers().manufacturers.map { it.name } }
+            .getOrNull()?.takeIf { it.isNotEmpty() } ?: DEFAULT_MANUFACTURERS
+    }
+
+    suspend fun createVehicle(name: String, licensePlate: String?, manufacturer: String? = null): Vehicle {
+        val cleanManufacturer = manufacturer?.trim()?.takeIf { it.isNotBlank() }
         if (store.isLocalMode) {
             val now = Instant.now().toString()
             // Wie auf dem Server: das erste Fahrzeug wird automatisch Standardfahrzeug
             val created = Vehicle(
                 UUID.randomUUID().toString(), name.trim(), licensePlate?.trim()?.uppercase()?.takeIf { it.isNotBlank() },
-                createdAt = now, updatedAt = now, isDefault = dao.vehicles().isEmpty()
+                createdAt = now, updatedAt = now, isDefault = dao.vehicles().isEmpty(),
+                manufacturer = cleanManufacturer
             )
             dao.putVehicle(created.toEntity().copy(syncState = "LOCAL"))
             return created
@@ -443,7 +451,8 @@ class FahrtenbuchRepository(
         val created = api.createVehicle(
             CreateVehicleRequest(
                 name = name.trim(),
-                licensePlate = licensePlate?.trim()?.uppercase()?.takeIf { it.isNotBlank() }
+                licensePlate = licensePlate?.trim()?.uppercase()?.takeIf { it.isNotBlank() },
+                manufacturer = cleanManufacturer
             )
         )
         dao.putVehicle(created.toEntity())
@@ -483,9 +492,11 @@ class FahrtenbuchRepository(
         val secondaryFuel = details.secondaryFuelType?.apiValue
             ?.takeIf { details.fuelType == FuelType.PLUGIN_HYBRID }
         val now = Instant.now().toString()
+        val manufacturer = details.manufacturer?.trim()?.takeIf { it.isNotBlank() }
 
         if (store.isLocalMode) {
             val current = dao.vehicle(vehicleId) ?: error("Lokales Fahrzeug nicht gefunden")
+            val localManufacturer = if (details.manufacturerChanged) manufacturer else current.manufacturer
             dao.updateVehicleDetails(
                 id = vehicleId,
                 name = cleanName,
@@ -496,6 +507,7 @@ class FahrtenbuchRepository(
                 leaseStartDate = startDate,
                 leaseEndDate = endDate,
                 leaseIncludedKm = includedKm,
+                manufacturer = localManufacturer,
                 updatedAt = now
             )
             dao.renameVehicleInTrips(vehicleId, cleanName)
@@ -508,6 +520,7 @@ class FahrtenbuchRepository(
                 leaseStartDate = startDate,
                 leaseEndDate = endDate,
                 leaseIncludedKm = includedKm,
+                manufacturer = localManufacturer,
                 updatedAt = now
             ).toModel()
         }
@@ -515,6 +528,7 @@ class FahrtenbuchRepository(
         val body = api.getVehicleRaw(vehicleId)
         body["name"] = cleanName
         body["licensePlate"] = cleanPlate
+        if (details.manufacturerChanged) body["manufacturer"] = manufacturer
         // Ausdrücklich null senden, damit eine entfernte Kraftstoffart auch am Server verschwindet
         body["fuelType"] = details.fuelType?.apiValue
         body["secondaryFuelType"] = secondaryFuel
@@ -633,7 +647,7 @@ class FahrtenbuchRepository(
                         remote.name.equals(local.name, ignoreCase = true)
                 )
             }
-            val remote = existing ?: api.createVehicle(CreateVehicleRequest(local.name, local.licensePlate)).also(serverVehicles::add)
+            val remote = existing ?: api.createVehicle(CreateVehicleRequest(local.name, local.licensePlate, local.manufacturer)).also(serverVehicles::add)
             dao.remapOfflineTripsVehicle(local.id, remote.id)
             if (!local.bluetoothMac.isNullOrBlank() && remote.bluetoothMac.isNullOrBlank()) {
                 runCatching { api.setBluetooth(remote.id, BluetoothMacRequest(local.bluetoothMac)) }
@@ -912,7 +926,8 @@ private fun Vehicle.toEntity() = VehicleEntity(
     leaseIncludedKm = leaseIncludedKm,
     isOwner = isOwner,
     fuelType = fuelType,
-    secondaryFuelType = secondaryFuelType
+    secondaryFuelType = secondaryFuelType,
+    manufacturer = manufacturer
 )
 
 private fun VehicleEntity.toModel() = Vehicle(
@@ -931,7 +946,8 @@ private fun VehicleEntity.toModel() = Vehicle(
     leaseIncludedKm = leaseIncludedKm,
     isOwner = isOwner,
     fuelType = fuelType,
-    secondaryFuelType = secondaryFuelType
+    secondaryFuelType = secondaryFuelType,
+    manufacturer = manufacturer
 )
 
 private fun Trip.toEntity() = TripEntity(

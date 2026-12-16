@@ -106,7 +106,12 @@ data class PairStatusResponse(
     val expiresAt: String? = null
 )
 
-data class CreateVehicleRequest(val name: String, val licensePlate: String? = null)
+data class CreateVehicleRequest(val name: String, val licensePlate: String? = null, val manufacturer: String? = null)
+data class VehicleManufacturer(val name: String, val vehicleApi: String? = null)
+data class VehicleManufacturerList(val manufacturers: List<VehicleManufacturer> = emptyList())
+
+/** Rückfall für den lokalen Modus und ältere Server ohne GET /vehicles/manufacturers. */
+val DEFAULT_MANUFACTURERS = listOf("BMW", "MINI", "Skoda", "Tesla")
 data class UpdateVehicleRequest(val name: String? = null, val licensePlate: String? = null)
 data class BluetoothMacRequest(val bluetoothMac: String?)
 
@@ -201,7 +206,10 @@ data class VehicleDetails(
     val acquisitionType: AcquisitionType = AcquisitionType.OWNED,
     val leaseStartDate: String? = null,
     val leaseEndDate: String? = null,
-    val leaseIncludedKm: Double? = null
+    val leaseIncludedKm: Double? = null,
+    val manufacturer: String? = null,
+    /** Nur dann wird der Hersteller am Server überschrieben (sonst bliebe ein veralteter Stand hängen). */
+    val manufacturerChanged: Boolean = false
 )
 
 data class Vehicle(
@@ -228,7 +236,8 @@ data class Vehicle(
     val leaseStartDate: String? = null,
     val leaseEndDate: String? = null,
     /** Im Vertrag enthaltene Kilometer (immer in km gespeichert). */
-    val leaseIncludedKm: Double? = null
+    val leaseIncludedKm: Double? = null,
+    val manufacturer: String? = null
 )
 
 data class Trip(

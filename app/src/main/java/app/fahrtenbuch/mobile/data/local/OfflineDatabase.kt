@@ -35,7 +35,8 @@ data class VehicleEntity(
     /** petrol, diesel, electric, plugin_hybrid oder gas; null = nicht festgelegt. */
     val fuelType: String? = null,
     /** Nur bei plugin_hybrid: petrol, diesel oder gas. */
-    val secondaryFuelType: String? = null
+    val secondaryFuelType: String? = null,
+    val manufacturer: String? = null
 )
 
 @Entity(tableName = "trips", indices = [Index("vehicleId"), Index("startedAt")])
@@ -152,7 +153,7 @@ interface OfflineDao {
     @Query(
         "UPDATE vehicles SET name=:name, licensePlate=:licensePlate, fuelType=:fuelType, secondaryFuelType=:secondaryFuelType, acquisitionType=:acquisitionType, " +
             "leaseStartDate=:leaseStartDate, leaseEndDate=:leaseEndDate, leaseIncludedKm=:leaseIncludedKm, " +
-            "updatedAt=:updatedAt WHERE id=:id"
+            "manufacturer=:manufacturer, updatedAt=:updatedAt WHERE id=:id"
     )
     suspend fun updateVehicleDetails(
         id: String,
@@ -164,6 +165,7 @@ interface OfflineDao {
         leaseStartDate: String?,
         leaseEndDate: String?,
         leaseIncludedKm: Double?,
+        manufacturer: String?,
         updatedAt: String
     )
     /** Name der Fahrten mitziehen, damit gespeicherte Fahrten nicht den alten Namen zeigen. */
@@ -313,7 +315,7 @@ interface OfflineDao {
         TrackPointEntity::class,
         MatchedRouteEntity::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = false
 )
 abstract class OfflineDatabase : RoomDatabase() {
@@ -328,9 +330,15 @@ abstract class OfflineDatabase : RoomDatabase() {
                 OfflineDatabase::class.java,
                 "fahrtenbuch-offline.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15)
                 .build()
                 .also { instance = it }
+        }
+
+        private val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE vehicles ADD COLUMN manufacturer TEXT")
+            }
         }
 
         private val MIGRATION_13_14 = object : Migration(13, 14) {

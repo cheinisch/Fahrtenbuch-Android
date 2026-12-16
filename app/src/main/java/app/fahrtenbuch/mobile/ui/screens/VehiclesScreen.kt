@@ -54,6 +54,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.fahrtenbuch.mobile.data.model.Vehicle
+import app.fahrtenbuch.mobile.ui.screens.vehicles.ManufacturerField
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
 import app.fahrtenbuch.mobile.ui.AppViewModel
 
 data class PairedBluetoothDevice(val name: String, val address: String)
@@ -92,6 +96,7 @@ fun VehiclesScreen(viewModel: AppViewModel) {
 
     LaunchedEffect(Unit) {
         viewModel.loadVehicles()
+        viewModel.loadManufacturers()
     }
 
     LaunchedEffect(state.loading, state.vehiclesLoadedFromServer, state.vehicles.size) {
@@ -383,8 +388,9 @@ fun VehiclesScreen(viewModel: AppViewModel) {
             loading = state.loading,
             error = state.error,
             onDismiss = { if (!state.loading) showVehicleWizard = false },
-            onCreate = { name, licensePlate ->
-                viewModel.createVehicle(name, licensePlate) { created ->
+            manufacturers = state.manufacturers,
+            onCreate = { name, licensePlate, manufacturer ->
+                viewModel.createVehicle(name, licensePlate, manufacturer) { created ->
                     showVehicleWizard = false
                     openBluetoothDialog(created)
                 }
@@ -428,6 +434,7 @@ fun VehiclesScreen(viewModel: AppViewModel) {
     editVehicle?.let { vehicle ->
         VehicleEditDialog(
             vehicle = vehicle,
+            manufacturers = state.manufacturers,
             loading = state.loading,
             onDismiss = { editVehicle = null },
             onSave = { details ->
@@ -592,17 +599,23 @@ private fun pairedBluetoothDevices(context: Context): List<PairedBluetoothDevice
 private fun VehicleSetupWizard(
     loading: Boolean,
     error: String?,
+    manufacturers: List<String>,
     onDismiss: () -> Unit,
-    onCreate: (String, String?) -> Unit
+    onCreate: (String, String?, String?) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var licensePlate by rememberSaveable { mutableStateOf("") }
+    var manufacturer by rememberSaveable { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.setup_vehicle)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Mit dem Herstellerfeld passt der Dialog auf kleinen Displays nicht mehr ohne Scrollen
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Text(stringResource(R.string.setup_vehicle_description))
                 OutlinedTextField(
                     value = name,
@@ -622,6 +635,7 @@ private fun VehicleSetupWizard(
                     enabled = !loading,
                     modifier = Modifier.fillMaxWidth()
                 )
+                ManufacturerField(manufacturer, manufacturers, enabled = !loading) { manufacturer = it }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Text(
                     stringResource(R.string.vehicle_step_one),
@@ -632,7 +646,7 @@ private fun VehicleSetupWizard(
         },
         confirmButton = {
             Button(
-                onClick = { onCreate(name.trim(), licensePlate.trim().ifBlank { null }) },
+                onClick = { onCreate(name.trim(), licensePlate.trim().ifBlank { null }, manufacturer.trim().ifBlank { null }) },
                 enabled = name.isNotBlank() && !loading
             ) {
                 if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)

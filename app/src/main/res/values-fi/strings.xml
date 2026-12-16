@@ -32,6 +32,10 @@
     <string name="setup_vehicle">Määritä ajoneuvo</string>
     <string name="setup_vehicle_description">Luo ajoneuvo ja määritä sille sitten Bluetooth-laite.</string>
     <string name="vehicle_name">Ajoneuvon nimi</string>
+    <string name="vehicle_manufacturer">Valmistaja</string>
+    <string name="vehicle_manufacturer_none">Ei määritetty</string>
+    <string name="vehicle_manufacturer_other">Muu</string>
+    <string name="vehicle_manufacturer_custom">Valmistajan nimi</string>
     <string name="vehicle_example">esim. Škoda Karoq</string>
     <string name="license_plate_optional">Rekisterinumero (valinnainen)</string>
     <string name="vehicle_step_one">Vaihe 1/2 · Ajoneuvon tiedot</string>

@@ -31,6 +31,7 @@ data class AppUiState(
     val loading: Boolean = true,
     val appMode: AppMode = AppMode.UNSET,
     val vehicles: List<Vehicle> = emptyList(),
+    val manufacturers: List<String> = app.fahrtenbuch.mobile.data.model.DEFAULT_MANUFACTURERS,
     val trips: List<Trip> = emptyList(),
     val tripPoints: List<TrackPoint> = emptyList(),
     /** Straßenroute der ausgewählten Fahrt (Map-Matching), leer = nur GPS-Punkte. */
@@ -950,11 +951,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun createVehicle(name: String, licensePlate: String?, onCreated: (Vehicle) -> Unit = {}) {
+    fun loadManufacturers() {
+        viewModelScope.launch {
+            val manufacturers = repository.vehicleManufacturers()
+            _state.value = _state.value.copy(manufacturers = manufacturers)
+        }
+    }
+
+    fun createVehicle(name: String, licensePlate: String?, manufacturer: String? = null, onCreated: (Vehicle) -> Unit = {}) {
         if (name.isBlank()) return
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
-            runCatching { repository.createVehicle(name, licensePlate) }
+            runCatching { repository.createVehicle(name, licensePlate, manufacturer) }
                 .onSuccess { created ->
                     val vehicles = repository.vehicles(forceNetwork = false)
                     _state.value = _state.value.copy(

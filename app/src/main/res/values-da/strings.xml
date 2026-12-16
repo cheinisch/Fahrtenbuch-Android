@@ -32,6 +32,10 @@
     <string name="setup_vehicle">Opret køretøj</string>
     <string name="setup_vehicle_description">Opret dit køretøj, og tilknyt derefter dets Bluetooth-enhed.</string>
     <string name="vehicle_name">Køretøjets navn</string>
+    <string name="vehicle_manufacturer">Producent</string>
+    <string name="vehicle_manufacturer_none">Ikke angivet</string>
+    <string name="vehicle_manufacturer_other">Andet</string>
+    <string name="vehicle_manufacturer_custom">Producentens navn</string>
     <string name="vehicle_example">f.eks. Škoda Karoq</string>
     <string name="license_plate_optional">Nummerplade (valgfri)</string>
     <string name="vehicle_step_one">Trin 1 af 2 · Køretøjsdata</string>
