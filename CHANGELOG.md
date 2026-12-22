@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A trip stopped by hand while a sync was running was uploaded only with the next periodic sync.
 - Errors at sign-in show the server's explanation instead of "HTTP 401", and cancelling the passkey prompt no longer shows an error.
 - Password managers (e.g. Bitwarden) can now recognize and fill the user name and password fields of the login screen.
+- Password managers no longer mistake the two-factor code field for a password field.
 - The "No GPS reception" notification never appeared when only coarse network positions arrived; with precise location access it now requires a position of 50 m or better.
 - Lines such as the Bluetooth disconnect were missing from the GPS debug log after the app process had been restarted.
 

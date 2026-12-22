@@ -124,7 +124,10 @@ fun LoginScreen(viewModel: AppViewModel) {
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                             singleLine = true,
                             enabled = !state.loading,
-                            modifier = Modifier.fillMaxWidth()
+                            // Ohne eigene Angabe gilt NumberPassword als Passwortfeld und Passwortmanager füllen es damit
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { contentType = ContentType.SmsOtpCode }
                         )
                         AuthError(state.error)
                         Button(
@@ -187,7 +190,10 @@ fun LoginScreen(viewModel: AppViewModel) {
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                                 singleLine = true,
                                 enabled = !state.loading,
-                                modifier = Modifier.fillMaxWidth()
+                                // Ohne eigene Angabe gilt NumberPassword als Passwortfeld und Passwortmanager füllen es damit
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .semantics { contentType = ContentType.SmsOtpCode }
                             )
                         }
 
