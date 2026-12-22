@@ -2,6 +2,8 @@ package app.fahrtenbuch.mobile.ui.screens
 
 import app.fahrtenbuch.mobile.data.auth.PasskeySupport
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
@@ -23,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,6 +36,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetPublicKeyCredentialOption
 import androidx.credentials.PublicKeyCredential
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import kotlinx.coroutines.CancellationException
 import app.fahrtenbuch.mobile.ui.AppViewModel
 import kotlinx.coroutines.launch
 
@@ -149,7 +154,9 @@ fun LoginScreen(viewModel: AppViewModel) {
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             singleLine = true,
                             enabled = !state.loading,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { contentType = ContentType.Username + ContentType.EmailAddress }
                         )
                         OutlinedTextField(
                             value = password,
@@ -167,7 +174,9 @@ fun LoginScreen(viewModel: AppViewModel) {
                             },
                             singleLine = true,
                             enabled = !state.loading,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { contentType = ContentType.Password }
                         )
                         // Nur wenn der Server Zwei-Faktor anbietet (TOTP_ENABLED)
                         if (state.authMethods.totp) {
@@ -225,7 +234,11 @@ fun LoginScreen(viewModel: AppViewModel) {
                                             } else {
                                                 viewModel.cancelAuthLoading(context.getString(R.string.error_not_passkey))
                                             }
+                                        } catch (_: GetCredentialCancellationException) {
+                                            // vom Nutzer abgebrochen
+                                            viewModel.cancelAuthLoading()
                                         } catch (error: Exception) {
+                                            if (error is CancellationException) throw error
                                             viewModel.cancelAuthLoading(
                                                 error.message ?: context.getString(R.string.error_passkey_cancelled)
                                             )
@@ -355,7 +368,9 @@ fun LoginScreen(viewModel: AppViewModel) {
                                 singleLine = true,
                                 enabled = !state.loading,
                                 supportingText = { Text(stringResource(R.string.min_eight_chars)) },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .semantics { contentType = ContentType.NewPassword }
                             )
                             OutlinedTextField(
                                 value = confirmPassword,
@@ -374,7 +389,9 @@ fun LoginScreen(viewModel: AppViewModel) {
                                 singleLine = true,
                                 enabled = !state.loading,
                                 isError = confirmPassword.isNotEmpty() && confirmPassword != newPassword,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .semantics { contentType = ContentType.NewPassword }
                             )
                             AuthError(state.error)
                             Button(

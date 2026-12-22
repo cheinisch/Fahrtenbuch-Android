@@ -7,6 +7,7 @@ import app.fahrtenbuch.mobile.data.model.RefreshRequest
 import app.fahrtenbuch.mobile.data.model.ApiError
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
+import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -23,28 +24,34 @@ import javax.net.ssl.X509TrustManager
 object ApiFactory {
     private const val AUTH_LOG_TAG = "FahrtenbuchAuth"
     private val refreshLock = Any()
+
+    // Verbindungen über alle Clients teilen (UI, Sync, Receiver). Den Dispatcher bewusst nicht:
+    // warten alle Slots im Authenticator, käme der Token-Refresh sonst nie an die Reihe.
+    private val connectionPool = ConnectionPool()
     private val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()
     private val apiErrorAdapter = moshi.adapter(ApiError::class.java)
 
     fun readableError(error: Throwable): String {
         if (error !is HttpException) return error.message ?: error.javaClass.simpleName
-        val parsed = runCatching {
-            error.response()?.errorBody()?.string()?.let(apiErrorAdapter::fromJson)
-        }.getOrNull()
-        val code = parsed?.code
+        val parsed = parseError(error)
+        val code = parsed?.errorCode
         val message = parsed?.message
         return when (code) {
             "UNAUTHORIZED" -> "Anmeldung erforderlich (UNAUTHORIZED)."
             "INVALID_ACCESS_TOKEN" -> "Access-Token ungültig oder abgelaufen (INVALID_ACCESS_TOKEN)."
             "SESSION_INVALID" -> "Sitzung ungültig oder abgelaufen (SESSION_INVALID)."
             "INVALID_REFRESH_TOKEN" -> "Refresh-Token ungültig oder abgelaufen (INVALID_REFRESH_TOKEN)."
-            else -> listOfNotNull(
-                message?.takeIf { it.isNotBlank() },
+            else -> message?.takeIf { it.isNotBlank() } ?: listOfNotNull(
                 code?.takeIf { it.isNotBlank() }?.let { "($it)" },
                 "HTTP ${error.code()}"
             ).joinToString(" ").ifBlank { "HTTP ${error.code()}" }
         }
     }
+
+    /** Fehlerantwort des Servers; null, wenn sie nicht von ihm stammt (z. B. HTML eines Proxys). */
+    private fun parseError(error: HttpException): ApiError? = runCatching {
+        error.response()?.errorBody()?.string()?.let(apiErrorAdapter::fromJson)
+    }.getOrNull()
 
     fun create(store: SessionStore): FahrtenbuchApi {
         val refreshClient = clientBuilder(store).build()
@@ -86,8 +93,12 @@ object ApiFactory {
                     // Only destroy the local session when the refresh endpoint itself
                     // confirms that the refresh token is invalid. A transient/proxy
                     // 401/5xx must not silently log the user out.
-                    Log.w(AUTH_LOG_TAG, "Token refresh failed with HTTP ${error.code()}")
-                    if (error.code() == 401) store.clearTokens()
+                    val code = parseError(error)?.errorCode
+                    Log.w(AUTH_LOG_TAG, "Token refresh failed with HTTP ${error.code()} ($code)")
+                    // Nicht löschen, wenn inzwischen eine neue Anmeldung gespeichert wurde
+                    if (error.code() == 401 && code == "INVALID_REFRESH_TOKEN" && store.refreshToken == refreshToken) {
+                        store.clearTokens()
+                    }
                     return@synchronized null
                 } catch (error: Exception) {
                     Log.w(AUTH_LOG_TAG, "Token refresh failed: ${error.javaClass.simpleName}: ${error.message}")
@@ -152,7 +163,7 @@ object ApiFactory {
     }
 
     private fun clientBuilder(store: SessionStore): OkHttpClient.Builder {
-        val builder = OkHttpClient.Builder()
+        val builder = OkHttpClient.Builder().connectionPool(connectionPool)
         if (store.allowInvalidCertificates && store.baseUrl.startsWith("https://", ignoreCase = true)) {
             val trustAll = object : X509TrustManager {
                 override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit

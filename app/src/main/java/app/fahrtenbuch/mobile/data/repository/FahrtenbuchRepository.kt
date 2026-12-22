@@ -818,7 +818,8 @@ class FahrtenbuchRepository(
         val endedAt = Instant.now().toString()
         dao.markTripStopped(localId, endedAt, java.time.ZoneId.systemDefault().id)
         store.activeTripId = null
-        if (store.isServerMode) SyncScheduler.enqueue(context)
+        // Nicht enqueue(): läuft gerade ein Sync, fiele der Stop bis zum nächsten Lauf unter den Tisch
+        if (store.isServerMode) SyncScheduler.pushIfOnline(context)
         return local.toUiTrip(endedAt).copy(syncState = if (store.isLocalMode) "LOCAL" else "PENDING")
     }
 

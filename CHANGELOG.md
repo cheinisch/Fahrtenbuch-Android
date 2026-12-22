@@ -13,8 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Warning at trip start and a step in the permission checklist when battery saver turns off GPS while the screen is off.
 - The GPS debug log lists why Android ended the app's last processes (Android 11 and later).
 
+### Changed
+
+- While a trip is being recorded, GPS points are uploaded about once a minute instead of after every position, and the full comparison with the server (up to 500 trips) waits until the trip ends. This saves battery and mobile data.
+- The app no longer loads everything from the server twice at startup.
+
 ### Fixed
 
+- If the session ended during a trip, the running recording was lost. It now continues and is uploaded after signing in again.
+- A login page or error of a reverse proxy no longer signs the user out; only the Fahrtenbuch server can end the session.
+- A trip stopped by hand while a sync was running was uploaded only with the next periodic sync.
+- Errors at sign-in show the server's explanation instead of "HTTP 401", and cancelling the passkey prompt no longer shows an error.
+- Password managers (e.g. Bitwarden) can now recognize and fill the user name and password fields of the login screen.
 - The "No GPS reception" notification never appeared when only coarse network positions arrived; with precise location access it now requires a position of 50 m or better.
 - Lines such as the Bluetooth disconnect were missing from the GPS debug log after the app process had been restarted.
 

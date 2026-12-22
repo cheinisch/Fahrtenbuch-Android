@@ -79,6 +79,13 @@ class OfflineSyncWorker(context: Context, params: WorkerParameters) : CoroutineW
                 }
             }
 
+            // Während einer Aufzeichnung nur hochladen. Der komplette Abgleich (bis zu 500 Fahrten)
+            // folgt mit dem Sync am Fahrtende.
+            if (store.activeTripId != null) {
+                Log.i(TAG, "Recording active, pushed only: failedTrips=$failedTrips")
+                return if (failedTrips > 0) Result.failure() else Result.success()
+            }
+
             // Pull fresh server state only after all local writes have been pushed.
             // The backend currently exposes full collection endpoints rather than
             // a delta /sync route, so these snapshots are the reconciliation point.

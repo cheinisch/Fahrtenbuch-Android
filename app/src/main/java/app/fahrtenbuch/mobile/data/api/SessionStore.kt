@@ -241,10 +241,13 @@ class SessionStore(context: Context) {
         get() = device.getString("paused_bluetooth_mac", null)
         set(value) { device.edit().putString("paused_bluetooth_mac", value).apply() }
 
+    /**
+     * Nur die Anmeldung entfernen. Eine laufende Aufzeichnung bleibt aktiv: sie hängt nicht am
+     * Server und ginge sonst verloren, wenn die Sitzung während der Fahrt endet.
+     */
     fun clearTokens() = device.edit()
         .remove("access_token")
         .remove("refresh_token")
-        .remove("active_trip_id")
         .apply()
 
     fun clearServer() {
@@ -254,6 +257,7 @@ class SessionStore(context: Context) {
             .remove("allow_invalid_certificates")
             .apply()
         clearTokens()
+        activeTripId = null
     }
 
     /** Zuletzt verwendeter Anmeldename – wird gesichert, damit der Login nach einer Wiederherstellung vorausgefüllt ist. */
@@ -287,6 +291,7 @@ class SessionStore(context: Context) {
         editor.commit()
         // Neue Anmeldung nötig: alte Tokens gehören nicht zum wiederhergestellten Stand
         clearTokens()
+        activeTripId = null
     }
 
     private fun normalize(value: String): String {

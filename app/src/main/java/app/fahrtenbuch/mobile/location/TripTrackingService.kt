@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
@@ -32,6 +33,9 @@ class TripTrackingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var waitingForFirstFix = true
     private var pointCount = 0L
+
+    /** Letzte Sync-Anforderung (elapsedRealtime); nur auf dem Main-Thread benutzt. */
+    private var lastSyncRequestAt: Long? = null
 
     /** Nur auf dem Main-Thread benutzt (Callback und Handler laufen auf mainLooper). */
     private val handler = Handler(Looper.getMainLooper())
@@ -84,6 +88,11 @@ class TripTrackingService : Service() {
                     recordedAt = Instant.ofEpochMilli(location.time).toString()
                 )
             }
+            // Gesammelt hochladen statt nach jeder Position: spart Akku und Datenvolumen.
+            // Gespeichert wird sofort, den Rest überträgt der Sync am Fahrtende.
+            val now = SystemClock.elapsedRealtime()
+            val syncDue = lastSyncRequestAt.let { it == null || now - it >= SYNC_INTERVAL_MS }
+            if (points.isNotEmpty() && syncDue) lastSyncRequestAt = now
             if (points.isNotEmpty()) scope.launch {
                 OfflineDatabase.get(applicationContext).dao().addPoints(points)
                 pointCount += points.size
@@ -95,8 +104,10 @@ class TripTrackingService : Service() {
                             "speed=${point.speed}m/s bearing=${point.bearing} recordedAt=${point.recordedAt}"
                     )
                 }
-                Log.d(TAG, "Scheduling sync after GPS write: trip=$localTripId totalPoints=$pointCount")
-                SyncScheduler.enqueue(applicationContext)
+                if (syncDue) {
+                    Log.d(TAG, "Scheduling sync after GPS write: trip=$localTripId totalPoints=$pointCount")
+                    SyncScheduler.enqueue(applicationContext)
+                }
             }
         }
     }
@@ -242,6 +253,7 @@ class TripTrackingService : Service() {
         private const val POWER_SAVE_NOTIFICATION_ID = 1004
         private const val MAX_USABLE_ACCURACY_M = 50f
         private const val WARNING_CHANNEL_ID = "gps_no_fix"
+        private const val SYNC_INTERVAL_MS = 60_000L
         private const val FIRST_FIX_TIMEOUT_MS = 60_000L
         private const val NO_FIX_WARNING_MS = 3 * 60_000L
         const val TAG = "FahrtenbuchTracking"

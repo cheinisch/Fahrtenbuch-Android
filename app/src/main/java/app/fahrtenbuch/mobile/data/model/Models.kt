@@ -372,10 +372,13 @@ data class DeviceInfo(
 )
 data class ApiMessage(val message: String? = null)
 data class ApiError(
+    /** Fehlercode des Servers, z. B. INVALID_REFRESH_TOKEN. */
+    val error: String? = null,
     val code: String? = null,
-    val message: String? = null,
-    val errors: Map<String, List<String>>? = null
-)
+    val message: String? = null
+) {
+    val errorCode: String? get() = error ?: code
+}
 
 // ---------------------------------------------------------------------
 // Anzeige-Einstellungen (Server: GET/PATCH /users/me/settings)

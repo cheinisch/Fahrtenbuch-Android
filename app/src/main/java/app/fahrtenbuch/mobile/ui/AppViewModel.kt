@@ -71,6 +71,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Übersetzter Text aus den String-Ressourcen (Sprache des Geräts). */
     private fun str(id: Int, vararg args: Any): String = getApplication<Application>().getString(id, *args)
 
+    /** Bei Serverfehlern dessen Begründung statt „HTTP 401“, sonst die Meldung oder [fallback]. */
+    private fun errorText(error: Throwable, fallback: Int): String =
+        if (error is retrofit2.HttpException) ApiFactory.readableError(error) else error.message ?: str(fallback)
+
     private val store = SessionStore(application)
     private var repository = FahrtenbuchRepository(getApplication(), ApiFactory.create(store), store)
     private val _state = MutableStateFlow(
@@ -97,14 +101,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             var lastFinishedId: java.util.UUID? = null
+            var firstEmission = true
             WorkManager.getInstance(getApplication<Application>())
                 .getWorkInfosForUniqueWorkFlow("fahrtenbuch-sync")
                 .collect { jobs ->
                     val finished = jobs.firstOrNull { it.state.isFinished }
                     if (finished != null && finished.id != lastFinishedId) {
                         lastFinishedId = finished.id
-                        if (store.hasAuthenticatedSession) refresh()
+                        when {
+                            // Beim Start gemeldeter alter Lauf: refresh() unten lädt ohnehin
+                            firstEmission || !store.hasAuthenticatedSession -> Unit
+                            // Während der Fahrt hat der Sync nur hochgeladen, der lokale Stand reicht
+                            store.activeTripId != null -> applyLocalData(
+                                repository.vehicles(forceNetwork = false),
+                                repository.trips(forceNetwork = false),
+                                loading = _state.value.loading
+                            )
+                            else -> refresh()
+                        }
                     }
+                    firstEmission = false
                 }
         }
         if (store.isServerMode && store.serverConfigured && store.refreshToken != null) {
@@ -189,7 +205,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     serverConfigured = false,
                     loggedIn = false,
                     loading = false,
-                    error = it.message ?: str(R.string.error_pair_failed)
+                    error = errorText(it, R.string.error_pair_failed)
                 )
             }
         }
@@ -201,7 +217,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (result.isFailure) {
             _state.value = _state.value.copy(
                 loading = false,
-                error = result.exceptionOrNull()?.message ?: str(R.string.error_passkey_start)
+                error = result.exceptionOrNull()?.let { errorText(it, R.string.error_passkey_start) }
             )
         }
         return result
@@ -224,7 +240,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     _state.value = _state.value.copy(
                         loading = false,
                         loggedIn = false,
-                        error = it.message ?: str(R.string.error_passkey_failed)
+                        error = errorText(it, R.string.error_passkey_failed)
                     )
                 }
         }
@@ -305,7 +321,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             error = if (totpCode != null) str(R.string.oauth_mfa_invalid) else null
                         )
                     } else {
-                        _state.value = _state.value.copy(loading = false, error = it.message ?: str(R.string.error_login_failed))
+                        _state.value = _state.value.copy(loading = false, error = errorText(it, R.string.error_login_failed))
                     }
                 }
         }
@@ -364,7 +380,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 .onFailure {
                     _state.value = _state.value.copy(
                         loading = false,
-                        error = it.message ?: str(R.string.error_reset_request)
+                        error = errorText(it, R.string.error_reset_request)
                     )
                 }
         }
@@ -382,7 +398,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 .onFailure {
                     _state.value = _state.value.copy(
                         loading = false,
-                        error = it.message ?: str(R.string.error_reset_change)
+                        error = errorText(it, R.string.error_reset_change)
                     )
                 }
         }
@@ -404,7 +420,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 .onFailure {
                     _state.value = _state.value.copy(
                         loading = false,
-                        error = it.message ?: str(R.string.error_login_failed)
+                        error = errorText(it, R.string.error_login_failed)
                     )
                 }
         }
@@ -977,7 +993,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 .onFailure {
                     _state.value = _state.value.copy(
                         loading = false,
-                        error = it.message ?: str(R.string.error_vehicle_create)
+                        error = errorText(it, R.string.error_vehicle_create)
                     )
                 }
         }
@@ -1074,7 +1090,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 .onFailure {
                     _state.value = _state.value.copy(
                         loading = false,
-                        error = it.message ?: str(R.string.error_bt_assign)
+                        error = errorText(it, R.string.error_bt_assign)
                     )
                 }
         }
@@ -1092,7 +1108,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 .onFailure {
                     _state.value = _state.value.copy(
-                        error = it.message ?: str(R.string.error_tracking_start)
+                        error = errorText(it, R.string.error_tracking_start)
                     )
                 }
         }
@@ -1111,7 +1127,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 .onFailure {
                     _state.value = _state.value.copy(
-                        error = it.message ?: str(R.string.error_tracking_stop)
+                        error = errorText(it, R.string.error_tracking_stop)
                     )
                 }
         }
